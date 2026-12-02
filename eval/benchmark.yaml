@@ -1,0 +1,44 @@
+# The single version record for this benchmark.
+# Changing sentences, reference clips, normalization, scorers or KPI anchors
+# means a new benchmark_version, and every model must be run again.
+
+benchmark_version: es-DO_v1
+
+seeds:
+  full: [0, 1, 2]   # Gate 2
+  smoke: [0]        # Gate 1 and rating
+
+reference_seconds: [6, 10, 20]   # Phase 1: each model uses the longest it accepts
+reference_long_seconds: 60       # Phase 1.5 ref-long variant
+
+limits_minutes:
+  generation: 20    # full run, generation only (clock starts after model load)
+  load: 30          # hang guard
+  sentence: 5       # hang guard
+  setup: 120        # hang guard (environment build + weight download)
+  ft_smoke: 120
+  finetune: 1440
+
+# Backend probes used by `cvt doctor --probe-backends`.
+# Each probe builds a throwaway uv environment under CVT_DATA_DIR/envs/_probe-<name>
+# and runs harness/cvt/probes/backend_probe.py in it.
+probes:
+  rocm:
+    python: "3.12"            # AMD's Windows ROCm wheels require Python 3.12
+    kind: torch
+    expect: gpu
+    packages: [torch]
+    # AMD index for gfx1200/gfx1201 (RX 9060 XT / 9070 XT). Change here if AMD moves it.
+    index: https://repo.amd.com/rocm/whl/gfx120X-all/
+  cpu:
+    python: "3.12"
+    kind: torch
+    expect: cpu
+    packages: [torch]
+    index: https://download.pytorch.org/whl/cpu
+  directml:
+    python: "3.12"
+    kind: onnx-dml
+    expect: gpu
+    packages: [onnxruntime-directml]
+    index: null

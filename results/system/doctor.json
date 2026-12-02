@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "cvt_version": "0.1.0",
+  "benchmark_version": "es-DO_v1",
+  "checked": "2026-12-01T23:47:58+00:00",
+  "windows": {
+    "release": "11",
+    "version": "10.0.26300",
+    "long_paths": true,
+    "developer_mode": false
+  },
+  "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+  "python_cvt": "3.12.13",
+  "gpus": [
+    {
+      "name": "AMD Radeon RX 9060 XT",
+      "driver": "32.0.32029.2010",
+      "vram_gb": 15.9
+    },
+    {
+      "name": "AMD Radeon(TM) Graphics",
+      "driver": "32.0.21045.29003",
+      "vram_gb": 0.5
+    }
+  ],
+  "tools": {
+    "uv": "uv 0.11.3 (45da18ac3 2026-04-01 x86_64-pc-windows-msvc)",
+    "git": "git version 2.53.0.windows.2",
+    "ffmpeg": "ffmpeg version 9.0.2-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "espeak-ng": "eSpeak NG text-to-speech: 1.52.0  Data at: <REPO>\\tools\\espeak-ng/espeak-ng-data"
+  },
+  "data_dir": {
+    "ok": true,
+    "has_spaces": false,
+    "free_gb": 694
+  },
+  "git": {
+    "repo": true,
+    "hooks_path": ".githooks",
+    "hook_enabled_now": false
+  },
+  "backends": {
+    "rocm": {
+      "backend": "rocm",
+      "index": "https://repo.amd.com/rocm/whl/gfx120X-all/",
+      "torch": "2.11.0+rocm7.13.0",
+      "hip": "7.13.99004",
+      "cuda": null,
+      "gpu_visible": true,
+      "python": "3.12.13",
+      "device_name": "AMD Radeon RX 9060 XT",
+      "gfx_arch": "gfx1200",
+      "vram_total_mb": 16304,
+      "peak_alloc_mb": 84.0,
+      "tests": {
+        "matmul_fp32": {
+          "ok": true,
+          "seconds": 0.1248
+        },
+        "matmul_fp16": {
+          "ok": true,
+          "seconds": 0.421
+        },
+        "matmul_bf16": {
+          "ok": true,
+          "seconds": 0.3281
+        },
+        "conv1d_fp32": {
+          "ok": true,
+          "seconds": 0.018
+        }
+      },
+      "ok": true,
+      "seconds": 156.9
+    },
+    "cpu": {
+      "backend": "cpu",
+      "index": "https://download.pytorch.org/whl/cpu",
+      "torch": "2.15.0+cpu",
+      "hip": null,
+      "cuda": null,
+      "gpu_visible": false,
+      "python": "3.12.13",
+      "device_name": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+      "tests": {
+        "matmul_fp32": {
+          "ok": true,
+          "seconds": 0.0052
+        },
+        "matmul_fp16": {
+          "ok": true,
+          "seconds": 1.1984
+        },
+        "matmul_bf16": {
+          "ok": true,
+          "seconds": 0.0023
+        },
+        "conv1d_fp32": {
+          "ok": true,
+          "seconds": 0.0021
+        }
+      },
+      "ok": true,
+      "seconds": 24.5
+    },
+    "directml": {
+      "backend": "directml",
+      "index": null,
+      "onnxruntime": "1.24.4",
+      "providers": [
+        "DmlExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "python": "3.12.13",
+      "ok": true,
+      "note": "provider availability only; no model is run",
+      "seconds": 5.8
+    }
+  },
+  "blockers": [],
+  "warnings": [
+    "Developer Mode is off (Hugging Face cache symlinks will fall back to copies)."
+  ],
+  "backends_note": "from an earlier --probe-backends run"
+}

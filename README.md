@@ -1,0 +1,111 @@
+# clone-voice-tester
+
+> **Resumen en español:** Este proyecto compara modelos de clonación de voz de código abierto
+> para ver cuál copia mejor la voz de una persona real hablando **español dominicano**. Todo se
+> ejecuta en un solo PC con Windows 11 y una tarjeta AMD Radeon RX 9060 XT. Cada modelo recibe la
+> misma grabación de referencia y lee las mismas frases. Se puntúa en timbre, palabras, acento y
+> naturalidad, más un puntaje general. Los resultados se generan automáticamente en las tablas de
+> abajo. Ningún audio de la voz del autor se publica en este repositorio.
+
+A benchmark of open-source voice-cloning models for **Dominican Republic Spanish (es-DO)**. It runs on
+one Windows 11 PC with an AMD GPU and scores each model's clone of one real speaker.
+
+> **Scope:** one speaker, one rater who is also the speaker, one dialect (es-DO), one PC, and a
+> consumer microphone. These results describe this setup. They are not a general ranking. No score
+> here separates a Dominican accent from a Cuban one.
+
+**Status:** build steps 1–2 of 10 done (project skeleton, privacy guard, `cvt doctor`, test sentences,
+`cvt record`). No models have been tested yet.
+
+## What is measured
+
+| KPI | Meaning | How |
+| --- | --- | --- |
+| Timbre ↑ | Sounds like the speaker | Speaker-embedding similarity to held-out real recordings (0–100, anchored) |
+| Words ↑ | Says the words correctly | Whisper error rate compared with the speaker's own recording of the same sentence |
+| Accent ↑ | Sounds Dominican | The speaker's blind rating on a fixed 1–5 scale |
+| Natural ↑ | Sounds human | The speaker's blind rating on a fixed 1–5 scale |
+| Overall ↑ | Summary | Average of the four, shown only when all four exist |
+
+Every model must generate its full test run within **20 minutes**. Setup, download and model loading
+don't count toward this limit. Models that can't run on this PC, or that don't support Spanish, are
+listed with a reason code. See [docs/designs/clone-voice-tester.md](docs/designs/clone-voice-tester.md)
+for the full method.
+
+## Results
+
+<!-- cvt:results:start -->
+_No results yet._
+<!-- cvt:results:end -->
+
+### Excluded models
+
+<!-- cvt:excluded:start -->
+_No models checked yet._
+<!-- cvt:excluded:end -->
+
+### Test system
+
+<!-- cvt:system:start -->
+_Run `cvt doctor` to fill this in._
+<!-- cvt:system:end -->
+
+## The `cvt` tool
+
+`cvt` stands for **c**lone-**v**oice-**t**ester. It is the command-line tool that runs the whole
+benchmark: you type `cvt` followed by a command. It lives in its own Python environment in `harness/`, so
+run it from the repo folder like this:
+
+```powershell
+uv run --project harness cvt <command>
+uv run --project harness cvt --help      # list available commands
+```
+
+> **ES:** `cvt` son las iniciales de *clone-voice-tester*. Es la herramienta de línea de comandos que
+> maneja todo el benchmark. Se ejecuta con `uv run --project harness cvt <comando>`.
+
+| Command | What it does | Status |
+| --- | --- | --- |
+| `cvt init --data-dir <path>` | Sets this computer's private data folder (saved in `cvt.local.yaml`, never committed). | available |
+| `cvt install-tools` | Installs external programs (espeak-ng) inside the project's `tools/` folder, like `npm install`. Nothing is installed into Windows. | available |
+| `cvt doctor` | Checks the PC: GPU, installed tools, the `CVT_DATA_DIR` folder, and the privacy hook (which it turns on). `--probe-backends` also tests whether PyTorch can use the GPU (ROCm), the CPU, or DirectML. | available |
+| `cvt privacy-check` | Blocks audio, model weights, archives, files over 1 MB, and your Windows home path or username. Git runs it on every commit. | available |
+| `cvt record` | Guided recording of your voice, set by set (`--set A`, `--status`, `--list-devices`). See [docs/RECORDING.md](docs/RECORDING.md). | available (sets A–D; E comes before Phase 2) |
+| `cvt desk` | Gate 0: checks each model's card for Spanish support and blockers. | planned (step 3) |
+| `cvt setup`, `cvt smoke` | Build a model's environment, then a 3-sentence test run (Gate 1). | planned (step 4) |
+| `cvt score` | Automatic scores: timbre, words, accent markers, naturalness. | planned (step 5) |
+| `cvt run` | Full test run of a model (Gate 2), with the 20-minute limit. | planned (step 6) |
+| `cvt rate`, `cvt reveal` | Your blind listening ratings in a local web page, then matching ratings to models. | planned (step 7) |
+| `cvt report` | Writes the tables in this README. | planned (step 8) |
+| `cvt variants`, `cvt variant` | Phase 1.5: cheap accent fixes on the best models. | planned (step 9) |
+| `cvt ft-smoke`, `cvt finetune` | Phase 2: fine-tuning on your voice. | planned (step 10) |
+| `cvt clean` | Deletes an excluded model's environment and weights. | planned |
+
+## Quick start (Windows 11)
+
+1. Follow [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md). You need uv, Git and ffmpeg.
+2. Choose this computer's private data folder. It must be outside the repo, ideally with no spaces:
+
+   ```powershell
+   uv run --project harness cvt init --data-dir "F:\cvt"
+   ```
+
+   This is saved in `cvt.local.yaml`, which is never committed. Each computer sets its own.
+3. Install the project's tools and check the PC:
+
+   ```powershell
+   uv run --project harness cvt install-tools
+   uv run --project harness cvt doctor
+   uv run --project harness cvt doctor --probe-backends   # downloads several GB for ROCm
+   ```
+
+## Privacy
+
+Your voice is biometric data. Everything that contains it lives in `CVT_DATA_DIR`, outside the repo:
+recordings, generated clips, speaker embeddings, fine-tuned checkpoints, rating keys and full logs.
+The repo holds code, sentence text and score files only. `.githooks/pre-commit` blocks audio, weights,
+archives, files over 1 MB, and your Windows home path or username. `cvt doctor` turns the hook on.
+
+## Licence
+
+MIT for this project's code (see [LICENSE](LICENSE)). Each model keeps its own licence.
