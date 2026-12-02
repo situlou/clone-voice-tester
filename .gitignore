@@ -1,0 +1,53 @@
+# --- Privacy: never commit voice data, model weights or embeddings ---
+# Private data belongs in CVT_DATA_DIR (outside this repo). These rules are
+# the second line of defence; .githooks/pre-commit is the third.
+
+# Audio
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.m4a
+*.opus
+*.aac
+*.webm
+
+# Model weights, checkpoints, embeddings, arrays
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.npy
+*.npz
+*.pkl
+
+# Archives
+*.zip
+*.tar
+*.gz
+*.7z
+*.rar
+
+# Private folders, if anything ever lands inside the repo by mistake
+data/
+artifacts/
+checkpoints/
+ratings/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.log
+
+# Per-computer settings (data folder location). See cvt.local.example.yaml.
+cvt.local.yaml
+
+# Project-local tools installed by `cvt install-tools` (like node_modules)
+tools/

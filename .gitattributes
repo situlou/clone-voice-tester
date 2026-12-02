@@ -1,0 +1,4 @@
+# Normalize text files; keep the git hook with LF endings so Git for Windows' sh can run it.
+* text=auto
+.githooks/* text eol=lf
+*.sh text eol=lf

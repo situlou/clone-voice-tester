@@ -1,0 +1,18 @@
+# External programs installed INSIDE the project by `cvt install-tools`
+# (like `npm install`): downloaded, checked against sha256, and unpacked into
+# tools/<name>/ (ignored by git). Nothing is installed into Windows.
+#
+# Model environments find them automatically: cvt adds them to PATH and sets
+# the variables below for every model process.
+
+espeak-ng:
+  version: "1.52.0"
+  url: https://github.com/espeak-ng/espeak-ng/releases/download/1.52.0/espeak-ng.msi
+  sha256: 7F673C709EA5DD579D3B5EBB98688CC575328A6AB7438D2BC405B88CEDAEAFB9
+  kind: msi            # unpacked with an MSI "administrative install" (no admin rights needed)
+  msi_subdir: eSpeak NG
+  check: [espeak-ng.exe, --version]
+  env:                 # {dir} = tools/espeak-ng
+    ESPEAK_DATA_PATH: "{dir}"
+    PHONEMIZER_ESPEAK_LIBRARY: "{dir}\\libespeak-ng.dll"
+    PHONEMIZER_ESPEAK_PATH: "{dir}\\espeak-ng.exe"

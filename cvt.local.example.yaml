@@ -1,0 +1,8 @@
+# Settings for one computer. Copy to cvt.local.yaml (never committed), or run:
+#   uv run --project harness cvt init --data-dir "F:\cvt"
+#
+# data_dir: private data folder (your recordings, generated audio, model environments,
+# downloaded weights, ratings, checkpoints, logs). Must be outside this repo, ideally
+# with no spaces, on a drive with 300-500 GB free. The CVT_DATA_DIR environment
+# variable overrides it when set.
+data_dir: F:\cvt

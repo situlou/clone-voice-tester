@@ -1,0 +1,29 @@
+id	kind	text	markers
+S01	neutral	Esta mañana salí temprano de la casa porque tenía que llegar al trabajo antes de las ocho.	Esta:s_final;porque:rl;llegar:rl;antes:s_final;las:s_final
+S02	neutral	Mi hermana estudia medicina en la universidad y quiere trabajar en un hospital de la capital.	hermana:rl;medicina:z_c;trabajar:rl;hospital:rl;capital:rl
+S03	neutral	Cuando llueve fuerte, las calles del barrio se llenan de agua y nadie puede salir.	fuerte:rl;calles:s_final;del:rl;llenan:n_final;puede:d_inter;salir:rl
+S04	neutral	Ayer compramos pescado fresco en el mercado y lo cocinamos con limón y ajo.	Ayer:rl;compramos:s_final;pescado:d_inter;mercado:rl;cocinamos:z_c;limón:n_final
+S05	neutral	El autobús de la tarde siempre viene lleno, así que prefiero caminar hasta el parque.	autobús:s_final;tarde:rl;caminar:rl;hasta:s_final;parque:rl
+S06	dominican	Pásate por el colmado y tráeme un chin de pan, que ya se acabaron las habichuelas.	Pásate:s_final;por:rl;colmado:d_inter;pan:n_final;habichuelas:s_final
+S07	dominican	Ese tíguere se fue en un motoconcho a janguear con sus panas y volvió de madrugada.	janguear:rl;sus:s_final;panas:s_final;volvió:rl;madrugada:d_inter
+S08	dominican	Esa vaina está jevi, pero no me la puedo comprar porque estoy pelado.	está:s_final;puedo:d_inter;comprar:rl;estoy:s_final;pelado:d_inter
+S09	dominican	Mi abuela hace el mejor mangú con salami frito y cebolla que he probado en mi vida.	hace:z_c;mejor:rl;cebolla:z_c;probado:d_inter;vida:d_inter
+S10	dominican	Bota esa basura en el zafacón, que si tu mamá la ve te va a dar una pela.	zafacón:z_c;dar:rl;basura:s_final
+S11	numbers	Nací el veintitrés de marzo de mil novecientos noventa y ocho, en Santo Domingo.	Nací:z_c;veintitrés:s_final;marzo:z_c;mil:rl;novecientos:s_final
+S12	numbers	El pasaje cuesta ciento cincuenta pesos, pero si vas después de las diez sube a doscientos.	cuesta:s_final;cincuenta:z_c;pesos:s_final;después:s_final;diez:z_c;doscientos:s_final
+S13	numbers	Llámame al ocho, cero, nueve, cuatro, cinco, seis, siete, dos, uno, tres.	cero:z_c;cinco:z_c;seis:s_final;dos:s_final;tres:s_final
+S14	numbers	Somos cinco hermanos y el más pequeño tiene apenas doce años.	Somos:s_final;cinco:z_c;hermanos:rl;más:s_final;doce:z_c;años:s_final
+S15	question	¿Tú vas a ir a la playa este fin de semana o te vas a quedar en la casa?	vas:s_final;ir:rl;este:s_final;fin:n_final;quedar:d_inter
+S16	question	¿Qué lo que, mi pana, cómo está la familia por allá?	está:s_final;por:rl
+S17	question	¿A qué hora sale la guagua para Santiago, y cuánto cuesta el pasaje?	cuesta:s_final;cuánto:n_final
+S18	question	¿Por qué no me dijiste que habías llegado temprano del trabajo?	Por:rl;dijiste:s_final;habías:s_final;llegado:d_inter;del:rl
+S19	exclamation	¡Diablo, qué calor está haciendo hoy, no se puede ni salir a la calle!	calor:rl;está:s_final;haciendo:z_c;puede:d_inter;salir:rl
+S20	exclamation	¡Mira, muchacho, deja eso quieto y ven a comer ahora mismo!	ven:n_final;comer:rl;mismo:s_final
+S21	exclamation	¡Ay, qué vaina más buena, ganamos el juego en la última entrada!	más:s_final;ganamos:s_final;última:rl
+S22	marker-dense	Los muchachos estaban cansados después de jugar pelota toda la tarde en el parque.	Los:s_final;muchachos:s_final;estaban:s_final;cansados:d_inter;después:s_final;jugar:rl;toda:d_inter;tarde:rl;parque:rl
+S23	marker-dense	Las mujeres del barrio se juntan los martes para hablar de política y de deportes.	Las:s_final;mujeres:s_final;del:rl;juntan:n_final;martes:rl;hablar:rl;deportes:rl
+S24	marker-dense	Le dije a mi cuñado que el carro está pegado en el taller desde hace dos meses.	cuñado:d_inter;está:s_final;pegado:d_inter;taller:rl;desde:s_final;hace:z_c;dos:s_final;meses:s_final
+S25	marker-dense	Ella cerró la puerta, apagó la luz y se acostó cansada, pensando en el viaje del sábado.	puerta:rl;luz:z_c;acostó:s_final;cansada:d_inter;del:rl;sábado:d_inter
+S26	dominican-short	¡Qué lo que, manito!	
+S27	dominican-short	Plátano maduro no vuelve a verde.	maduro:d_inter;vuelve:rl;verde:rl
+S28	dominican-short	¡Los bobos son míos!	Los:s_final;bobos:s_final;son:n_final;míos:s_final

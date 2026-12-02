@@ -1,0 +1,142 @@
+"""cvt command line.
+
+Build step 1 provides `doctor` and `privacy-check`. The other commands in the
+design (record, desk, setup, smoke, run, score, rate, reveal, report, variants,
+ft-smoke, finetune, clean) arrive in later build steps.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from typing import Annotated
+
+import typer
+
+app = typer.Typer(add_completion=False, no_args_is_help=True,
+                  help="clone-voice-tester: Dominican Spanish voice-cloning benchmark.")
+
+
+@app.command()
+def init(
+    data_dir: Annotated[Path, typer.Option(
+        "--data-dir", help=r"Private data folder for THIS computer, outside the repo, e.g. F:\cvt")],
+) -> None:
+    """Set up this computer: choose the private data folder (saved in cvt.local.yaml)."""
+    from cvt.config import LOCAL_CONFIG, ConfigError, check_data_dir, write_local_config
+    from cvt.doctor import git_state
+
+    try:
+        path = check_data_dir(str(data_dir), "--data-dir", create=True)
+    except ConfigError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    if " " in str(path):
+        typer.echo("Warning: the path has spaces; some model build scripts break on them.", err=True)
+    write_local_config(path)
+    git = git_state(LOCAL_CONFIG.parent)
+    typer.echo(f"Data folder: {path}  (saved in {LOCAL_CONFIG.name}, not committed)")
+    typer.echo(f"Privacy hook: {git.get('hooks_path') or 'not active - ' + git.get('note', '')}")
+    typer.echo("Next: uv run --project harness cvt doctor --probe-backends")
+
+
+@app.command()
+def record(
+    set_name: Annotated[str | None, typer.Option(
+        "--set", "-s", help="Recording set: A (reference), B (held-out), C (test sentences), "
+                            "D (spontaneous), E (training).")] = None,
+    device: Annotated[int | None, typer.Option("--device", "-d", help="Input device number.")] = None,
+    list_devices: Annotated[bool, typer.Option("--list-devices", help="Show microphones.")] = False,
+    redo: Annotated[list[str] | None, typer.Option("--redo", help="Re-record this prompt id.")] = None,
+    redo_all: Annotated[bool, typer.Option("--redo-all", help="Re-record every prompt in the set.")] = False,
+    room_tone: Annotated[bool, typer.Option("--room-tone", help="Measure the room noise again.")] = False,
+    show_status: Annotated[bool, typer.Option("--status", help="Show what is recorded.")] = False,
+) -> None:
+    """Record your voice, prompt by prompt (saved to the private data folder)."""
+    from cvt.config import ConfigError, DataPaths, data_dir
+    from cvt.record import RecordError, record_set, status
+    from cvt.record import list_devices as devices
+
+    try:
+        if list_devices:
+            typer.echo(devices())
+            return
+        paths = DataPaths(data_dir())
+        if show_status or not set_name:
+            typer.echo(status(paths.recordings))
+            if not set_name:
+                typer.echo("\nStart with:  cvt record --set A   (see docs/RECORDING.md)")
+            return
+        name = set_name.upper()
+        if redo_all:
+            from cvt.recording import load_prompts
+
+            redo = [p.id for p in load_prompts(name)]
+        record_set(paths.recordings, name, device, redo, room_tone=room_tone or redo_all)
+    except (ConfigError, RecordError, FileNotFoundError, ValueError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    except (KeyboardInterrupt, EOFError):
+        typer.echo("\nStopped. Kept takes are saved.")
+
+
+@app.command("install-tools")
+def install_tools(
+    tool: Annotated[list[str] | None, typer.Argument(help="Only these tools (default: all).")] = None,
+    force: Annotated[bool, typer.Option("--force", help="Reinstall even if present.")] = False,
+) -> None:
+    """Install external programs (e.g. espeak-ng) inside the project, like npm install."""
+    from cvt.install_tools import ToolError, install_all
+
+    try:
+        for line in install_all(tool, force=force):
+            typer.echo(line)
+    except ToolError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+
+
+@app.command()
+def doctor(
+    probe_backends: Annotated[bool, typer.Option(
+        "--probe-backends", help="Build probe environments and test rocm/cpu/directml (downloads GBs).")] = False,
+    backend: Annotated[list[str] | None, typer.Option(
+        "--backend", "-b", help="Probe only this backend (repeatable).")] = None,
+    create_data_dir: Annotated[bool, typer.Option(
+        "--create-data-dir", help="Create the CVT_DATA_DIR folder if it does not exist.")] = False,
+) -> None:
+    """Check the PC: versions, GPU, data folder, privacy hook, and (optionally) backends."""
+    from cvt.doctor import print_summary, run_doctor, write_report
+
+    report, blockers, _ = run_doctor(probe_backends or bool(backend), backend, create_data_dir)
+    out = write_report(report)
+    print_summary(report, out)
+    raise typer.Exit(1 if blockers else 0)
+
+
+@app.command("privacy-check")
+def privacy_check(
+    staged: Annotated[bool, typer.Option("--staged", help="Check files staged for commit.")] = False,
+    files: Annotated[list[Path] | None, typer.Argument(help="Files to check.")] = None,
+) -> None:
+    """Refuse audio, weights, archives, files over 1 MB, and private paths."""
+    from cvt.privacy import path_problems, staged_problems
+
+    if not staged and not files:
+        typer.echo("Nothing to check: pass --staged or file paths.", err=True)
+        raise typer.Exit(2)
+    problems = staged_problems() if staged else path_problems(files or [])
+    if problems:
+        typer.echo("Privacy check FAILED - commit blocked:", err=True)
+        for p in problems:
+            typer.echo(f"  - {p}", err=True)
+        typer.echo("Move private data to CVT_DATA_DIR, or clean the text, then try again.", err=True)
+        raise typer.Exit(1)
+    typer.echo("Privacy check passed.")
+
+
+def main() -> None:
+    try:
+        app()
+    except KeyboardInterrupt:
+        sys.exit(130)
