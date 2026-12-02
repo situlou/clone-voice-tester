@@ -1,0 +1,6 @@
+#!/bin/sh
+# clone-voice-tester privacy guard.
+# Blocks commits that contain audio, model weights, embeddings, archives,
+# files over 1 MB, or private paths (Windows home folder, CVT_DATA_DIR).
+# Enabled by `cvt doctor` (git config core.hooksPath .githooks).
+exec uv run --quiet --project harness python -m cvt privacy-check --staged
