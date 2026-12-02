@@ -13,6 +13,11 @@ SAMPLE_RATE = 16000
 
 
 def load(job):
+    if job.settings.get("atexit_file"):  # tests: cleanup registered with atexit must still run
+        import atexit
+        from pathlib import Path
+
+        atexit.register(Path(job.settings["atexit_file"]).write_text, "cleaned", encoding="utf-8")
     time.sleep(float(job.settings.get("load_delay_s", 0)))
     return {"ready": True}, "cpu"
 

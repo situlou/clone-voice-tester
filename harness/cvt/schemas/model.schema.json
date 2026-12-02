@@ -26,7 +26,9 @@
         "revision": {"type": ["string", "null"]},
         "sha256": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
         "available": {"type": "boolean"},
-        "gated": {"type": "boolean"}
+        "gated": {"type": "boolean"},
+        "files": {"type": "array", "items": {"type": "string"},
+                  "description": "Only these file patterns are downloaded by cvt setup (default: whole repo)."}
       }
     },
     "spanish": {

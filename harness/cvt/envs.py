@@ -34,6 +34,33 @@ def env_dir(paths: DataPaths, model: Model, backend: str) -> Path:
     return paths.envs / f"{model.id.lstrip('_')}-{backend}"
 
 
+READY_MARKER = ".cvt-setup-ok"
+
+
+def lock_hash(model: Model, backend: str) -> str:
+    import hashlib
+
+    lock = backend_dir(model, backend) / "uv.lock"
+    return hashlib.sha256(lock.read_bytes()).hexdigest() if lock.is_file() else "no-lock"
+
+
+def is_ready(paths: DataPaths, model: Model, backend: str) -> bool:
+    """True only after a complete `cvt setup` from the CURRENT uv.lock (a changed lock rebuilds)."""
+    marker = env_dir(paths, model, backend) / READY_MARKER
+    return marker.is_file() and marker.read_text(encoding="utf-8").startswith(f"lock {lock_hash(model, backend)}")
+
+
+def mark_ready(paths: DataPaths, model: Model, backend: str, info: str) -> None:
+    (env_dir(paths, model, backend) / READY_MARKER).write_text(
+        f"lock {lock_hash(model, backend)}; {info}\n", encoding="utf-8")
+
+
+def remove_env(paths: DataPaths, model: Model, backend: str) -> None:
+    import shutil
+
+    shutil.rmtree(env_dir(paths, model, backend), ignore_errors=True)
+
+
 def env_python(env: Path) -> Path:
     return env / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 
@@ -45,6 +72,7 @@ def adapter_env(paths: DataPaths, offline: bool, backend: str | None = None,
     env["PYTHONPATH"] = lib + os.pathsep + env.get("PYTHONPATH", "") if env.get("PYTHONPATH") else lib
     env["HF_HUB_OFFLINE"] = "1" if offline else "0"
     env["PYTHONIOENCODING"] = "utf-8"
+    env["CVT_CACHE_DIR"] = str(paths.cache)  # for adapters whose weights are not on Hugging Face
     # GPU kernel caches live with the other caches, so `cvt clean` and other PCs behave the same.
     env["MIOPEN_USER_DB_PATH"] = str(paths.cache / "miopen")
     env["MIOPEN_CUSTOM_CACHE_DIR"] = str(paths.cache / "miopen")
@@ -74,8 +102,33 @@ def build_env(paths: DataPaths, model: Model, backend: str, timeout_s: float) ->
         out = p.stderr + p.stdout
         m = re.search(r"\b(flash[-_]attn|deepspeed|triton|vllm|mamba[-_]ssm|xformers)\b", out, re.IGNORECASE)
         reason = f"CUDA_ONLY_DEP:{m.group(1).lower().replace('_', '-')}" if m else "INSTALL_FAILED"
+        remove_env(paths, model, backend)  # never leave a half-built environment behind
         return SetupResult(False, reason, _tail(out))
     return SetupResult(True, None, _tail(p.stdout + p.stderr, 800))
+
+
+def download_weights(paths: DataPaths, model: Model, attempts: int = 3) -> SetupResult:
+    """Downloads weights.hf_id into the shared cache before the model loads (resumable, uses hf_xet).
+
+    Models fetch any other files they need themselves during the prefetch run.
+    weights.files (optional) limits the download to those file patterns.
+    """
+    w = model.spec["weights"]
+    if not w.get("hf_id"):
+        return SetupResult(True, None, "no Hugging Face weights")
+    from huggingface_hub import snapshot_download
+
+    last = ""
+    for _ in range(attempts):
+        try:
+            path = snapshot_download(w["hf_id"], revision=w.get("revision"), cache_dir=str(paths.cache / "hf" / "hub"),
+                                     allow_patterns=w.get("files"))
+            return SetupResult(True, None, path)
+        except Exception as e:  # noqa: BLE001 - network errors of many kinds; retried, then reported
+            last = f"{type(e).__name__}: {e}"
+    gated = "gated" in last.lower() or "401" in last or "403" in last
+    return SetupResult(False, "WEIGHTS_UNAVAILABLE", ("gated repo: accept its terms on Hugging Face. " if gated else "")
+                       + _tail(last, 1500))
 
 
 def hf_revision(paths: DataPaths, hf_id: str | None) -> str | None:

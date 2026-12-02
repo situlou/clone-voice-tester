@@ -18,7 +18,9 @@ Modes:
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
+import os
 import platform
 import random
 import sys
@@ -137,6 +139,9 @@ def reason_for(exc: BaseException) -> str:
             if pkg in text:
                 return f"CUDA_ONLY_DEP:{pkg.replace('_', '-')}"
     low = text.lower()
+    # AMD's ROCm PyTorch for Windows is built without torch.distributed; CPU builds have it.
+    if "torch.distributed" in low or ("distributed" in low and "reduceop" in low):
+        return "BACKEND_LIMIT:torch.distributed"
     if "out of memory" in low or type(exc).__name__ in ("OutOfMemoryError", "MemoryError"):
         return "OOM"
     if "cuda_home" in low or "nvcc" in low or "no cuda gpus" in low or "nvidia driver" in low:
@@ -197,8 +202,21 @@ def main(load, synthesize, argv: list[str] | None = None) -> int:
 
     def finish(code: int) -> int:
         result["versions"] = versions()
-        (out / "result.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-        return code
+        tmp = out / "result.json.tmp"
+        tmp.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(out / "result.json")
+        progress.event("done", status=result["status"])
+        # ROCm/HIP on Windows can hang during interpreter shutdown. Everything is written, so leave
+        # now instead of running finalizers (the runner also kills a process that lingers).
+        # atexit handlers still run first: adapters use them to stop helper processes (fish-speech's
+        # server), which os._exit would otherwise leave running with their memory.
+        try:
+            atexit._run_exitfuncs()
+        except Exception:  # noqa: BLE001, S110 - cleanup must not block the exit
+            pass
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(code)
 
     t0 = time.perf_counter()
     try:

@@ -89,6 +89,17 @@ def test_select_unknown_id():
         models.select(models.discover(), ["no-such-model"])
 
 
+def test_desk_keeps_a_later_stage_status(tmp_path):
+    spec = _spec()
+    spec["id"] = "model-b"
+    m = models.load_model(_copy_model(tmp_path, spec, "model-b"))
+    [first] = desk.run_desk([m], results_dir=tmp_path / "results")
+    out = tmp_path / "results" / first["benchmark_version"] / "model-b" / "status.json"
+    out.write_text(json.dumps({**first, "stage": "smoke", "status": "ok"}), encoding="utf-8")
+    desk.run_desk([m], results_dir=tmp_path / "results")
+    assert json.loads(out.read_text(encoding="utf-8"))["stage"] == "smoke"
+
+
 def test_run_desk_writes_valid_status(tmp_path):
     spec = _with(spanish__official=False)
     spec["id"] = "model-a"

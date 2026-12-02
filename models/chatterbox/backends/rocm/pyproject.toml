@@ -4,7 +4,7 @@ name = "cvt-model-chatterbox-rocm"
 version = "0"
 requires-python = "==3.11.*"
 dependencies = [
-    "chatterbox-tts",
+    "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox@ab55923c27757c90cfcc407baa57dc25a7d25217",
     "torch==2.11.0+rocm7.13.0",
     "torchaudio==2.11.0+rocm7.13.0",
     "soundfile",

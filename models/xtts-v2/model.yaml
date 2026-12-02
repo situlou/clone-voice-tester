@@ -9,7 +9,7 @@ upstream:
   commit: null
 weights:
   hf_id: coqui/XTTS-v2
-  revision: null
+  revision: 6c2b0d75eae4b7047358e3b6bd9325f857d43f77
   available: true
 spanish:
   official: true

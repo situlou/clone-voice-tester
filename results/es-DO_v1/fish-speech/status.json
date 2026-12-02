@@ -3,11 +3,11 @@
   "benchmark_version": "es-DO_v1",
   "id": "fish-speech",
   "name": "Fish Audio S2 Pro (fish-speech)",
-  "stage": "desk",
-  "status": "candidate",
-  "reason": null,
-  "evidence_quote": "S2 Pro supports 80+ languages. Tier 2: Korean (ko), Spanish (es), Portuguese (pt), Arabic (ar), ...",
+  "stage": "smoke",
+  "status": "failed",
+  "reason": "TIMEBOX_EXCEEDED:projected",
+  "evidence_quote": "",
   "card_url": "https://huggingface.co/fishaudio/s2-pro",
-  "checked": "2026-12-01",
-  "notes": "Release pinned to S2 Pro. The README now calls it the previous-generation flagship (Fish Audio Drama 3 is newer). Python version not stated; 3.12 is confirmed at setup."
+  "checked": "2026-12-02",
+  "notes": "backend cpu, device cpu"
 }

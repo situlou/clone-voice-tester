@@ -27,8 +27,9 @@ from cvt.monitor import Monitor
 from cvt.privacy import clean_text
 from cvt.recording import SetStore, load_prompts
 
-FALLBACK_REASONS = ("CUDA_ONLY_DEP", "INSTALL_FAILED", "OOM", "DRIVER_CRASH")
+FALLBACK_REASONS = ("CUDA_ONLY_DEP", "INSTALL_FAILED", "OOM", "DRIVER_CRASH", "BACKEND_LIMIT")
 DEFAULT_MAX_REF = 20.0
+EXIT_GRACE_S = 30.0  # after the adapter's `done` event
 
 
 class RunError(Exception):
@@ -151,7 +152,7 @@ def run_job(python: Path | str, adapter: Path, job: dict, env: dict, limits: Lim
                             stdout=log, stderr=subprocess.STDOUT, creationflags=flags)
     mon = Monitor(proc.pid).start()
     t_start = time.monotonic()
-    t_loaded = t_last = None
+    t_loaded = t_last = t_done = None
     offset = 0
     reason = None
     try:
@@ -163,9 +164,16 @@ def run_job(python: Path | str, adapter: Path, job: dict, env: dict, limits: Lim
                     t_loaded = t_last = now
                 elif e["event"] == "clip_done":
                     t_last = now
+                elif e["event"] == "done":
+                    t_done = now
             if proc.poll() is not None:
                 break
-            if t_loaded is None and now - t_start > limits.load_s:
+            if t_done is not None:
+                # result.json is written; a process stuck in shutdown is not the model's failure.
+                if now - t_done > EXIT_GRACE_S:
+                    kill_tree(proc)
+                    break
+            elif t_loaded is None and now - t_start > limits.load_s:
                 reason = "TIMEBOX_EXCEEDED:load"
             elif t_loaded is not None and now - t_loaded > limits.generation_s:
                 reason = "TIMEBOX_EXCEEDED"
@@ -178,7 +186,8 @@ def run_job(python: Path | str, adapter: Path, job: dict, env: dict, limits: Lim
     finally:
         peaks = mon.stop()
         log.close()
-    gen_s = round(time.monotonic() - t_loaded, 2) if t_loaded is not None else None
+    end = t_done if t_done is not None else time.monotonic()
+    gen_s = round(end - t_loaded, 2) if t_loaded is not None else None
     result_file = out / "result.json"
     result = json.loads(result_file.read_text(encoding="utf-8")) if result_file.exists() else {}
     if reason:
@@ -254,7 +263,11 @@ def setup(model: Model, backend: str, paths: DataPaths, limits: Limits | None = 
     if not built.ok:
         log_event(paths.logs, model.id, "setup", "failed", backend=backend, reason=built.reason, detail=built.detail)
         return False, built.reason, built.detail
-    # Prefetch: load once, online, so the model downloads its weights into the cache.
+    got = envs.download_weights(paths, model)
+    if not got.ok:
+        log_event(paths.logs, model.id, "setup", "failed", backend=backend, reason=got.reason, detail=got.detail)
+        return False, got.reason, got.detail
+    # Prefetch: load once, online, so the model fetches any other files it needs into the cache.
     ref = choose_reference(paths.recordings, model.spec["cloning"].get("max_ref_seconds"))
     out = paths.artifacts / version / model.id / f"_setup-{backend}"
     job = build_job(model, backend, sentences()[:1], [0], ref, out, limits, version)
@@ -268,6 +281,7 @@ def setup(model: Model, backend: str, paths: DataPaths, limits: Limits | None = 
         log_event(paths.logs, model.id, "setup", "failed", backend=backend, reason=reason, detail=detail)
         return False, reason, detail
     rev = envs.hf_revision(paths, model.spec["weights"].get("hf_id"))
+    envs.mark_ready(paths, model, backend, f"revision {rev}; device {outcome.result.get('device_actual')}")
     pinned = rev and envs.pin_revision(model, rev)
     log_event(paths.logs, model.id, "setup", "ok", backend=backend, revision=rev,
               device=outcome.result.get("device_actual"))
@@ -296,10 +310,12 @@ def smoke(model: Model, paths: DataPaths, backends: list[str] | None = None, lim
     version = bench["benchmark_version"]
     attempts = []
     run: dict = {}
+    setup_error = ""
     for backend in backends or model.spec["backends"]:
-        if python is None and not envs.env_python(envs.env_dir(paths, model, backend)).exists():
-            ok, reason, _detail = setup(model, backend, paths, limits, results_dir)
+        if python is None and not envs.is_ready(paths, model, backend):
+            ok, reason, detail = setup(model, backend, paths, limits, results_dir)
             if not ok:
+                setup_error = detail
                 attempts.append({"backend": backend, "stage": "setup", "reason": reason})
                 if reason and reason.startswith(FALLBACK_REASONS):
                     continue
@@ -334,7 +350,7 @@ def smoke(model: Model, paths: DataPaths, backends: list[str] | None = None, lim
     if not run:
         run = {"schema_version": 1, "benchmark_version": version, "id": model.id, "gate": "smoke",
                "status": "failed", "reason": attempts[-1]["reason"] if attempts else "NO_BACKEND",
-               "attempts": attempts}
+               "error_excerpt": clean_text(setup_error)[-1500:] or None, "attempts": attempts}
     validate(run, "run", f"run of {model.id}")
     write_json(results_dir / version / model.id / "smoke.json", run)
     write_stage_status(model, version, "smoke", run["status"] == "ok", run["reason"],

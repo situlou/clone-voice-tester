@@ -5,6 +5,7 @@ version = "0"
 requires-python = "==3.12.*"
 dependencies = [
     "coqui-tts",
+    "six",  # coqui-tts 0.28.0 imports six (TTS/tts/utils/text/punctuation.py) without declaring it
     "torch==2.11.0",
     "torchaudio==2.11.0",
     "torchcodec",
@@ -14,6 +15,9 @@ dependencies = [
 [tool.uv]
 package = false
 environments = ["sys_platform == 'win32'"]
+# coqui-tts 0.28.0 declares transformers>=4.57 with no upper bound; transformers 5 breaks its XTTS
+# GPT inference (past_key_values is None). Stay on 4.x, inside the declared range.
+constraint-dependencies = ["transformers>=4.57,<5"]
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }

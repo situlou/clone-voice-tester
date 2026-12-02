@@ -77,7 +77,11 @@ def run_desk(models: list[Model], results_dir: Path = RESULTS_DIR) -> list[dict]
     records = []
     for m in models:
         record = status_record(m, decide(m.spec), version)
-        write_status(record, results_dir)
+        existing = results_dir / version / m.id / "status.json"
+        later_stage = existing.is_file() and json.loads(existing.read_text(encoding="utf-8"))["stage"] != "desk"
+        # A candidate that already went further keeps its later status; an exclusion always wins.
+        if not (later_stage and record["status"] == "candidate"):
+            write_status(record, results_dir)
         records.append(record)
     return records
 

@@ -3,11 +3,11 @@
   "benchmark_version": "es-DO_v1",
   "id": "chatterbox",
   "name": "Chatterbox Multilingual (Resemble AI)",
-  "stage": "desk",
-  "status": "candidate",
+  "stage": "smoke",
+  "status": "ok",
   "reason": null,
-  "evidence_quote": "The general-purpose Chatterbox Multilingual model supports the following languages: ... Spanish (es) ...",
+  "evidence_quote": "",
   "card_url": "https://github.com/resemble-ai/chatterbox",
-  "checked": "2026-12-01",
-  "notes": "README: \"As of August 2026, Chatterbox is retired research and is no longer maintained.\" Single Language Pack checkpoints es-mx and es-es exist; the multilingual base is tested first."
+  "checked": "2026-12-02",
+  "notes": "backend rocm, device cuda"
 }

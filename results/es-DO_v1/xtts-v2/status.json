@@ -3,11 +3,11 @@
   "benchmark_version": "es-DO_v1",
   "id": "xtts-v2",
   "name": "Coqui XTTS-v2",
-  "stage": "desk",
-  "status": "candidate",
+  "stage": "smoke",
+  "status": "ok",
   "reason": null,
-  "evidence_quote": "XTTS-v2 supports 17 languages: English (en), Spanish (es), French (fr), German (de),",
+  "evidence_quote": "",
   "card_url": "https://huggingface.co/coqui/XTTS-v2",
-  "checked": "2026-12-01",
-  "notes": "coqui-ai/TTS is \"tested on Ubuntu 18.04 with python >= 3.9, < 3.12.\""
+  "checked": "2026-12-02",
+  "notes": "backend rocm, device cuda"
 }

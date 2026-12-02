@@ -42,6 +42,14 @@ def _smoke(paths, tmp_path, model, limits=FAST):
     return runner.smoke(model, paths, limits=limits, results_dir=tmp_path / "results", python=sys.executable)
 
 
+def test_adapter_cleanup_runs_before_fast_exit(paths, tmp_path):
+    # Adapters stop helper processes (fish-speech's server) with atexit; os._exit must not skip it.
+    marker = tmp_path / "cleaned.txt"
+    run = _smoke(paths, tmp_path, _dummy(atexit_file=str(marker)))
+    assert run["status"] == "ok", run
+    assert marker.read_text(encoding="utf-8") == "cleaned"
+
+
 def test_normal_smoke_is_ok(paths, tmp_path):
     run = _smoke(paths, tmp_path, _dummy())
     assert run["status"] == "ok", run
