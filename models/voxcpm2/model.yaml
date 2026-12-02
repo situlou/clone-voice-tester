@@ -9,7 +9,7 @@ upstream:
   commit: null
 weights:
   hf_id: openbmb/VoxCPM2
-  revision: null
+  revision: 7936080b41163874f38610f46f438e2c0757f9fd
   available: true
 spanish:
   official: true

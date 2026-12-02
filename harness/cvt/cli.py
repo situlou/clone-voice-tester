@@ -113,6 +113,65 @@ def desk(
     typer.echo("Written to results/<version>/<id>/status.json")
 
 
+def _model_and_paths(model_id: str):
+    from cvt.config import DataPaths, data_dir
+    from cvt.models import discover, select
+
+    return select(discover(include_dummy=True), [model_id])[0], DataPaths(data_dir())
+
+
+@app.command()
+def setup(
+    model_id: Annotated[str, typer.Argument(help="Model id, e.g. voxcpm2.")],
+    backend: Annotated[str | None, typer.Option("--backend", "-b", help="rocm, directml or cpu.")] = None,
+) -> None:
+    """Build a model's environment and download its weights (several GB)."""
+    from cvt.config import ConfigError
+    from cvt.models import ModelError
+    from cvt.runner import RunError
+    from cvt.runner import setup as do_setup
+
+    try:
+        model, paths = _model_and_paths(model_id)
+        for b in [backend] if backend else model.spec["backends"]:
+            typer.echo(f"Setting up {model.id} [{b}] ... (this can take a long time)")
+            ok, reason, detail = do_setup(model, b, paths)
+            typer.echo(f"  {'ok' if ok else 'FAILED ' + str(reason)}: {detail[-600:]}")
+            if ok:
+                break
+    except (ConfigError, ModelError, RunError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+
+
+@app.command()
+def smoke(
+    model_id: Annotated[str, typer.Argument(help="Model id, e.g. voxcpm2.")],
+    backend: Annotated[str | None, typer.Option("--backend", "-b", help="Only this backend.")] = None,
+) -> None:
+    """Gate 1: 3 sentences with your set-A reference; measures device, speed and memory."""
+    from cvt.config import ConfigError
+    from cvt.models import ModelError
+    from cvt.runner import RunError
+    from cvt.runner import smoke as do_smoke
+
+    try:
+        model, paths = _model_and_paths(model_id)
+        run = do_smoke(model, paths, [backend] if backend else None)
+    except (ConfigError, ModelError, RunError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"{model.id}: {run['status']}" + (f" ({run['reason']})" if run["reason"] else ""))
+    for key in ("backend_requested", "device_actual", "silent_cpu_fallback", "load_seconds", "rtf_median",
+                "projected_full_run_minutes", "peak_vram_mb", "peak_ram_mb"):
+        if key in run:
+            typer.echo(f"  {key}: {run[key]}")
+    if run.get("error_excerpt"):
+        typer.echo("  error (last lines):\n    " + "\n    ".join(run["error_excerpt"].splitlines()[-8:]))
+    typer.echo(f"Clips (private): <data>/artifacts/{run['benchmark_version']}/{model.id}/smoke-*/")
+    raise typer.Exit(0 if run["status"] == "ok" else 1)
+
+
 @app.command()
 def doctor(
     probe_backends: Annotated[bool, typer.Option(

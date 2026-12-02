@@ -139,6 +139,7 @@ def child_env(paths: DataPaths) -> dict[str, str]:
     env = tool_env()
     env["HF_HOME"] = str(paths.cache / "hf")
     env["TORCH_HOME"] = str(paths.cache / "torch")
+    env["TTS_HOME"] = str(paths.cache / "tts")  # coqui-tts (XTTS-v2) model downloads
     env["UV_CACHE_DIR"] = str(paths.cache / "uv")
     env["PYTHONUTF8"] = "1"
     return env

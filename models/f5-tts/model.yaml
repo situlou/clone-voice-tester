@@ -24,7 +24,7 @@ cloning:
   needs_ref_text: false
 windows_supported: null
 known_cuda_only_deps: []
-python: '3.11'
+python: '3.12'
 backends:
 - rocm
 - cpu

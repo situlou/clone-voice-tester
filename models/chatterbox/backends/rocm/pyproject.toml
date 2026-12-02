@@ -1,0 +1,23 @@
+# chatterbox on AMD ROCm (Windows, gfx120X). Locked by uv.lock next to this file.
+[project]
+name = "cvt-model-chatterbox-rocm"
+version = "0"
+requires-python = "==3.11.*"
+dependencies = [
+    "chatterbox-tts",
+    "torch==2.11.0+rocm7.13.0",
+    "torchaudio==2.11.0+rocm7.13.0",
+    "soundfile",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]
+index-strategy = "unsafe-best-match"
+# AMD's Linux torch wheel requires triton; the Windows wheel does not. Limit it to Linux.
+# chatterbox-tts pins an exact torch; the override keeps the backend's PyTorch build.
+override-dependencies = ["triton ; sys_platform == 'linux'", "torch==2.11.0+rocm7.13.0", "torchaudio==2.11.0+rocm7.13.0"]
+
+[[tool.uv.index]]
+name = "rocm-gfx120x"
+url = "https://repo.amd.com/rocm/whl/gfx120X-all/"

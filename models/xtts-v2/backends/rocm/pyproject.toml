@@ -1,0 +1,23 @@
+# xtts-v2 on AMD ROCm (Windows, gfx120X). Locked by uv.lock next to this file.
+[project]
+name = "cvt-model-xtts-v2-rocm"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = [
+    "coqui-tts",
+    "torch==2.11.0+rocm7.13.0",
+    "torchaudio==2.11.0+rocm7.13.0",
+    "torchcodec",
+    "soundfile",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]
+index-strategy = "unsafe-best-match"
+# AMD's Linux torch wheel requires triton; the Windows wheel does not. Limit it to Linux.
+override-dependencies = ["triton ; sys_platform == 'linux'"]
+
+[[tool.uv.index]]
+name = "rocm-gfx120x"
+url = "https://repo.amd.com/rocm/whl/gfx120X-all/"

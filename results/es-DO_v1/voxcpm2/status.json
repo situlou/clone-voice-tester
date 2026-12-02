@@ -3,11 +3,11 @@
   "benchmark_version": "es-DO_v1",
   "id": "voxcpm2",
   "name": "VoxCPM2 (OpenBMB)",
-  "stage": "desk",
-  "status": "candidate",
+  "stage": "smoke",
+  "status": "ok",
   "reason": null,
-  "evidence_quote": "Card section \"Supported Languages (30)\" lists Spanish (with Arabic, Chinese, English, French, ...).",
+  "evidence_quote": "",
   "card_url": "https://huggingface.co/openbmb/VoxCPM2",
-  "checked": "2026-12-01",
-  "notes": "\"Ultimate Cloning\" mode also uses the reference transcript; tried as a Phase 1.5 variant. The author found its accent drifts toward Spain or Cuba."
+  "checked": "2026-12-02",
+  "notes": "backend rocm, device cuda:0"
 }

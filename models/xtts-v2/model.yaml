@@ -23,12 +23,13 @@ cloning:
   needs_ref_text: false
 windows_supported: null
 known_cuda_only_deps: []
-python: '3.11'
+python: '3.12'
 backends:
 - rocm
 - cpu
 settings:
   language: es
+  accept_cpml: true  # Coqui Public Model License (non-commercial) accepted by the author, 2026-12-01
 finetune:
   available: true
   entrypoint: recipes/ljspeech
