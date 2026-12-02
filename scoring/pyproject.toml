@@ -1,0 +1,50 @@
+# Frozen scoring environment (design item 7). Runs on the CPU, separately from every model, on stored
+# clips. Its locked versions are part of benchmark_version: upgrading anything here means a new version.
+[project]
+name = "cvt-scoring"
+version = "1"
+requires-python = "==3.12.*"
+dependencies = [
+    "torch==2.8.0",
+    "torchaudio==2.8.0",          # SpeechBrain 1.0 still calls torchaudio APIs removed in 2.9
+    "speechbrain==1.0.3",          # ECAPA speaker encoder
+    "transformers>=4.57,<5",       # WavLM-sv, wav2vec2 phoneme recognizer
+    "faster-whisper==1.2.1",       # Whisper large-v3, int8 on CPU
+    "phonemizer==3.3.0",           # expected Spanish phonemes via espeak-ng (cvt install-tools)
+    "jiwer==4.0.0",
+    "num2words==0.5.14",           # "8" -> "ocho" before WER
+    "soxr",
+    "pyloudnorm",
+    "soundfile",
+    "numpy<2.3",
+    "pyarrow",                     # timbre-floor voices ship as a parquet file
+    "huggingface_hub[hf_xet]",
+    "pyyaml",
+    "jsonschema",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+package = true
+environments = ["sys_platform == 'win32'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cvt_scoring"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

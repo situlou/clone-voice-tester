@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "results/<version>/<id>/scores.json: automatic KPIs (aggregates only)",
+  "type": "object",
+  "$defs": {
+    "stats": {
+      "type": "object",
+      "required": ["mean", "sd", "n"],
+      "additionalProperties": false,
+      "properties": {
+        "mean": {"type": ["number", "null"]},
+        "sd": {"type": ["number", "null"]},
+        "n": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "required": ["schema_version", "benchmark_version", "id", "gate", "clips", "kpi", "timbre", "words",
+               "accent_markers", "naturalness_utmos", "versions"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 1},
+    "benchmark_version": {"type": "string"},
+    "id": {"type": "string"},
+    "gate": {"enum": ["run", "smoke", "real"]},
+    "clips": {"type": "integer", "minimum": 1},
+    "kpi": {
+      "type": "object",
+      "required": ["timbre", "words", "accent", "natural"],
+      "additionalProperties": false,
+      "properties": {
+        "timbre": {"$ref": "#/$defs/stats"},
+        "words": {"$ref": "#/$defs/stats"},
+        "accent": {"type": "null", "description": "From blind rating (ratings.json)."},
+        "natural": {"type": "null", "description": "From blind rating (ratings.json)."}
+      }
+    },
+    "timbre": {
+      "type": "object",
+      "required": ["similarity", "anchors"],
+      "properties": {
+        "similarity": {"type": "object", "additionalProperties": {"$ref": "#/$defs/stats"}},
+        "anchors": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "required": ["ceiling", "floor"],
+            "properties": {"ceiling": {"type": "number"}, "floor": {"type": "number"}}
+          }
+        }
+      }
+    },
+    "words": {
+      "type": "object",
+      "required": ["wer", "cer", "wer_real", "cer_real"],
+      "additionalProperties": {"$ref": "#/$defs/stats"}
+    },
+    "accent_markers": {
+      "type": "object",
+      "required": ["status", "author_features", "author_markers", "features", "match", "clip_features_rate",
+                   "reason"],
+      "properties": {
+        "status": {"enum": ["ok", "disabled"]},
+        "author_features": {"type": "integer", "description": "Caribbean features found in the author's set C."},
+        "author_markers": {"type": "integer"},
+        "features": {"$ref": "#/$defs/stats", "description": "% of the author's features the clips reproduce."},
+        "match": {"$ref": "#/$defs/stats", "description": "% of all markers labelled like the twin."},
+        "clip_features_rate": {"type": "number"},
+        "reason": {"type": ["string", "null"]}
+      }
+    },
+    "naturalness_utmos": {
+      "type": "object",
+      "required": ["model", "real", "ratio"],
+      "properties": {
+        "model": {"$ref": "#/$defs/stats"},
+        "real": {"$ref": "#/$defs/stats"},
+        "ratio": {"type": ["number", "null"]}
+      }
+    },
+    "versions": {"type": "object"}
+  }
+}

@@ -3,7 +3,7 @@
   "benchmark_version": "es-DO_v1",
   "id": "chatterbox",
   "name": "Chatterbox Multilingual (Resemble AI)",
-  "stage": "smoke",
+  "stage": "run",
   "status": "ok",
   "reason": null,
   "evidence_quote": "",

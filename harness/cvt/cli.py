@@ -1,8 +1,8 @@
 """cvt command line.
 
-Available: init, install-tools, doctor, privacy-check, record, desk. The other
-commands in the design (setup, smoke, run, score, rate, reveal, report, variants,
-ft-smoke, finetune, clean) arrive in later build steps.
+Available: init, install-tools, doctor, privacy-check, record, desk, setup, smoke, run, score, rate, reveal, report.
+The other commands in the design (variants, ft-smoke,
+finetune, clean) arrive in later build steps.
 """
 
 from __future__ import annotations
@@ -131,6 +131,19 @@ def setup(
     from cvt.runner import RunError
     from cvt.runner import setup as do_setup
 
+    if model_id == "_scoring":
+        from cvt.config import DataPaths, data_dir
+        from cvt.scoring import ScoreError
+        from cvt.scoring import setup as setup_scoring
+
+        try:
+            typer.echo("Setting up the scoring environment and downloading the scorers (about 5 GB) ...")
+            setup_scoring(DataPaths(data_dir()))
+            typer.echo("  ok: scoring environment ready")
+        except (ConfigError, ScoreError) as e:
+            typer.echo(f"Error: {e}", err=True)
+            raise typer.Exit(1) from None
+        return
     try:
         model, paths = _model_and_paths(model_id)
         for b in [backend] if backend else model.spec["backends"]:
@@ -170,6 +183,153 @@ def smoke(
         typer.echo("  error (last lines):\n    " + "\n    ".join(run["error_excerpt"].splitlines()[-8:]))
     typer.echo(f"Clips (private): <data>/artifacts/{run['benchmark_version']}/{model.id}/smoke-*/")
     raise typer.Exit(0 if run["status"] == "ok" else 1)
+
+
+@app.command()
+def run(
+    model_ids: Annotated[list[str] | None, typer.Argument(help="Model ids; omit with --all.")] = None,
+    all_models: Annotated[bool, typer.Option(
+        "--all", help="Every model that passed Gate 1 and has no full run.")] = False,
+    force: Annotated[bool, typer.Option("--force", help="Replace an existing full run and its clips.")] = False,
+) -> None:
+    """Gate 2: all sentences x 3 seeds, at most 20 minutes of generation per model."""
+    import json
+
+    from cvt.config import ConfigError, DataPaths, data_dir
+    from cvt.models import ModelError, discover, select
+    from cvt.runner import RunError, full_run
+
+    if bool(model_ids) == all_models:
+        typer.echo("Name models or pass --all (not both).", err=True)
+        raise typer.Exit(2)
+    try:
+        paths = DataPaths(data_dir())
+        if all_models:
+            def passed(m) -> bool:
+                f = _gate_record(m, "smoke")
+                return f.is_file() and json.loads(f.read_text(encoding="utf-8"))["status"] == "ok"
+
+            models = [m for m in discover() if passed(m) and (force or not _gate_record(m, "run").is_file())]
+        else:
+            models = select(discover(include_dummy=True), model_ids)
+    except (ConfigError, ModelError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    failed = False
+    for m in models:
+        typer.echo(f"{m.id}: generating ...")
+        try:
+            r = full_run(m, paths, force=force)
+        except (ConfigError, ModelError, RunError) as e:
+            failed = True
+            typer.echo(f"Error: {e}", err=True)
+            continue
+        failed = failed or r["status"] != "ok"
+        typer.echo(f"{m.id}: {r['status']}" + (f" ({r['reason']})" if r["reason"] else "")
+                   + f", {r.get('clips', 0)} clips, {r.get('generation_seconds')} s of generation, "
+                   f"speed {r.get('rtf_median')}, device {r.get('device_actual')}")
+    raise typer.Exit(1 if failed else 0)
+
+
+@app.command()
+def score(
+    model_ids: Annotated[list[str] | None, typer.Argument(help="Model ids; omit with --all.")] = None,
+    all_models: Annotated[bool, typer.Option("--all", help="Every model whose clips exist.")] = False,
+    gate: Annotated[str, typer.Option("--gate", help="run (published) or smoke (preview, private).")] = "run",
+    self_check: Annotated[bool, typer.Option("--self-check", help="Also score your own set C (the ceiling).")] = False,
+) -> None:
+    """Score stored clips: timbre, words, accent markers, UTMOS (separate scoring environment)."""
+    from cvt.config import ConfigError, DataPaths, data_dir
+    from cvt.models import ModelError, discover, select
+    from cvt.scoring import ScoreError
+    from cvt.scoring import score as do_score
+
+    if gate not in ("run", "smoke"):
+        typer.echo("--gate must be run or smoke", err=True)
+        raise typer.Exit(2)
+    try:
+        found = discover()
+        models = found if all_models else select(found, model_ids or [])
+        if not models and not self_check:
+            typer.echo("Name models or pass --all.", err=True)
+            raise typer.Exit(2)
+        if all_models:
+            models = [m for m in models if _gate_record(m, gate).is_file()]
+        results = do_score(models, DataPaths(data_dir()), gate=gate, self_check=self_check)
+    except (ConfigError, ModelError, ScoreError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"\n{'model':<14} {'clips':>5} {'timbre':>7} {'words':>6} {'markers':>8} {'UTMOS':>6} {'(real)':>6}")
+    for s in results:
+        k, mk, ut = s["kpi"], s["accent_markers"], s["naturalness_utmos"]
+        markers = f"{mk['features']['mean']:.0f}" if mk["status"] == "ok" and mk["features"]["mean"] is not None else "off"
+        typer.echo(f"{s['id']:<14} {s['clips']:>5} {k['timbre']['mean']:>7.1f} {k['words']['mean']:>6.1f} "
+                   f"{markers:>8} {ut['model']['mean']:>6.2f} {ut['real']['mean']:>6.2f}")
+    if gate == "smoke":
+        typer.echo("(smoke preview: not written to results/)")
+
+
+@app.command()
+def rate(
+    dimension: Annotated[str, typer.Option("--dimension", help="accent or natural (separate sessions).")],
+    no_browser: Annotated[bool, typer.Option("--no-browser", help="Only print the page address.")] = False,
+) -> None:
+    """Rate the clips blind in a local web page. An unfinished session resumes."""
+    from cvt.config import ConfigError, DataPaths, data_dir, load_benchmark
+    from cvt.rate.server import serve
+    from cvt.rate.session import RateError, open_session
+
+    try:
+        paths = DataPaths(data_dir())
+        session, resumed = open_session(paths, dimension, load_benchmark())
+    except (ConfigError, RateError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"{'Resuming' if resumed else 'New'} session {session}")
+    serve(paths, session, open_browser=not no_browser)
+
+
+@app.command()
+def reveal() -> None:
+    """Match your finished blind ratings to the models (writes averages to results/)."""
+    from cvt.config import ConfigError, DataPaths, data_dir, load_benchmark
+    from cvt.rate.session import RateError
+    from cvt.reveal import reveal as do_reveal
+
+    try:
+        out = do_reveal(DataPaths(data_dir()), load_benchmark()["benchmark_version"])
+    except (ConfigError, RateError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    for mid, dims in out["models"].items():
+        typer.echo(f"{mid:<14} " + "  ".join(f"{d}: {v['score']} (n={v['n']})" for d, v in dims.items()))
+    for d, c in out["checks"]["dimensions"].items():
+        typer.echo(f"check {d}: your real voice {c['hidden_reference']['score']}, low anchor {c['low_anchor']['score']}, "
+                   f"repeat difference {c['repeat_mean_abs_diff']} ({c['repeat_pairs']} pairs)")
+    if out["unfinished"]:
+        typer.echo(f"{out['unfinished']} unfinished session(s) not included.")
+
+
+@app.command()
+def report() -> None:
+    """Write the README tables and docs/RESULTS.md from the result files."""
+    from cvt.config import load_benchmark
+    from cvt.models import ModelError, discover
+    from cvt.report import ReportError
+    from cvt.report import report as do_report
+
+    try:
+        for path in do_report(load_benchmark()["benchmark_version"], discover()):
+            typer.echo(f"Written: {path.name}")
+    except (ModelError, ReportError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+
+
+def _gate_record(model, gate: str) -> Path:
+    from cvt.config import RESULTS_DIR, load_benchmark
+
+    return RESULTS_DIR / load_benchmark()["benchmark_version"] / model.id / f"{gate}.json"
 
 
 @app.command()

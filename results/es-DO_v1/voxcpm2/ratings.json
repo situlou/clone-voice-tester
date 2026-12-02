@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "voxcpm2",
+  "rater_id": "author",
+  "dimensions": {
+    "accent": {
+      "mean": 3.25,
+      "sd": 1.165,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 56.2
+    },
+    "natural": {
+      "mean": 4,
+      "sd": 0.535,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 75
+    }
+  }
+}

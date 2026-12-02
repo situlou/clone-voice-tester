@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "chatterbox",
+  "rater_id": "author",
+  "dimensions": {
+    "accent": {
+      "mean": 1.375,
+      "sd": 0.744,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 9.4
+    },
+    "natural": {
+      "mean": 2.75,
+      "sd": 0.707,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 43.8
+    }
+  }
+}

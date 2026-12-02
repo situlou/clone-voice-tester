@@ -1,4 +1,4 @@
-"""Job runner: `cvt setup` and `cvt smoke` (Gate 1); `cvt run` (Gate 2) reuses run_job (design item 16).
+"""Job runner: `cvt setup`, `cvt smoke` (Gate 1) and `cvt run` (Gate 2) (design item 16).
 
 The model runs in its own process: <env>/python models/<id>/adapter.py --job job.json. It talks back
 only through progress.jsonl and result.json. Timers:
@@ -290,28 +290,55 @@ def setup(model: Model, backend: str, paths: DataPaths, limits: Limits | None = 
     return True, None, f"device {outcome.result.get('device_actual')}" + (f"; pinned revision {rev}" if pinned else "")
 
 
-def smoke_one(model: Model, backend: str, paths: DataPaths, limits: Limits, bench: dict,
-              python: Path | str | None = None) -> Outcome:
+def gate_one(model: Model, gate: str, backend: str, paths: DataPaths, limits: Limits, bench: dict, ref: dict,
+             python: Path | str | None = None) -> tuple[Outcome, int]:
+    """One attempt on one backend. Returns the outcome and the number of clips the job asked for."""
     version = bench["benchmark_version"]
-    ref = choose_reference(paths.recordings, model.spec["cloning"].get("max_ref_seconds"))
-    out = paths.artifacts / version / model.id / f"smoke-{backend}"
-    job = build_job(model, backend, sentences(bench["smoke_sentences"]), bench["seeds"]["smoke"], ref, out,
-                    limits, version)
+    out = paths.artifacts / version / model.id / f"{gate}-{backend}"
+    sents = sentences(bench["smoke_sentences"] if gate == "smoke" else None)
+    seeds = bench["seeds"]["smoke" if gate == "smoke" else "full"]
+    if gate == "run":  # clips from an earlier attempt must never be scored as part of this one
+        for stale in out.glob("S*_s*.wav"):
+            stale.unlink()
+    job = build_job(model, backend, sents, seeds, ref, out, limits, version)
     python = python or envs.env_python(envs.env_dir(paths, model, backend))
-    return run_job(python, model.folder / "adapter.py", job,
-                   envs.adapter_env(paths, offline=True, backend=backend, bench=bench), limits)
+    outcome = run_job(python, model.folder / "adapter.py", job,
+                      envs.adapter_env(paths, offline=True, backend=backend, bench=bench), limits)
+    return outcome, len(sents) * len(seeds)
 
 
 def smoke(model: Model, paths: DataPaths, backends: list[str] | None = None, limits: Limits | None = None,
           results_dir: Path = RESULTS_DIR, python: Path | str | None = None) -> dict:
-    """Gate 1: 3 sentences, seed 0, on each backend in order until one works."""
+    """Gate 1: 3 sentences, two passes, on each backend in order until one works."""
+    return _run_gate("smoke", model, paths, backends or model.spec["backends"], limits, results_dir, python)
+
+
+def full_run(model: Model, paths: DataPaths, limits: Limits | None = None, results_dir: Path = RESULTS_DIR,
+             python: Path | str | None = None, force: bool = False) -> dict:
+    """Gate 2: every sentence x 3 seeds, starting on the backend that passed Gate 1."""
+    folder = results_dir / load_benchmark()["benchmark_version"] / model.id
+    if not (folder / "smoke.json").is_file():
+        raise RunError(f"{model.id}: no smoke result yet. Run: cvt smoke {model.id}")
+    gate1 = json.loads((folder / "smoke.json").read_text(encoding="utf-8"))
+    if gate1["status"] != "ok":
+        raise RunError(f"{model.id}: did not pass Gate 1 ({gate1['reason']}), so the full run is refused.")
+    if (folder / "run.json").is_file() and not force:
+        raise RunError(f"{model.id}: already has a full run. Use --force to replace it and its clips.")
+    backends = model.spec["backends"]
+    used = gate1["backend_requested"]
+    backends = backends[backends.index(used):] if used in backends else [used]
+    return _run_gate("run", model, paths, backends, limits, results_dir, python)
+
+
+def _run_gate(gate: str, model: Model, paths: DataPaths, backends: list[str], limits: Limits | None,
+              results_dir: Path, python: Path | str | None) -> dict:
     bench = load_benchmark()
     limits = limits or Limits.from_benchmark(bench)
     version = bench["benchmark_version"]
     attempts = []
     run: dict = {}
     setup_error = ""
-    for backend in backends or model.spec["backends"]:
+    for backend in backends:
         if python is None and not envs.is_ready(paths, model, backend):
             ok, reason, detail = setup(model, backend, paths, limits, results_dir)
             if not ok:
@@ -321,16 +348,18 @@ def smoke(model: Model, paths: DataPaths, backends: list[str] | None = None, lim
                     continue
                 break
         ref = choose_reference(paths.recordings, model.spec["cloning"].get("max_ref_seconds"))
-        o = smoke_one(model, backend, paths, limits, bench, python)
+        o, expected = gate_one(model, gate, backend, paths, limits, bench, ref, python)
         r = o.result
         rtf = rtf_median(r.get("per_clip", []))
         device = r.get("device_actual")
         projected = project_minutes(rtf, full_run_audio_seconds(paths.recordings), len(bench["seeds"]["full"]))
         reason = o.reason
-        if o.status == "ok" and projected is not None and projected > limits.generation_s / 60:
+        if gate == "run" and o.status == "ok" and len(r.get("per_clip", [])) != expected:
+            reason = "INCOMPLETE"
+        if gate == "smoke" and o.status == "ok" and projected is not None and projected > limits.generation_s / 60:
             reason = "TIMEBOX_EXCEEDED:projected"
         run = {
-            "schema_version": 1, "benchmark_version": version, "id": model.id, "gate": "smoke",
+            "schema_version": 1, "benchmark_version": version, "id": model.id, "gate": gate,
             "status": "ok" if o.status == "ok" and not reason else "failed", "reason": reason,
             "backend_requested": backend, "device_actual": device,
             "silent_cpu_fallback": backend in ("rocm", "directml") and bool(device) and device.startswith("cpu"),
@@ -342,17 +371,17 @@ def smoke(model: Model, paths: DataPaths, backends: list[str] | None = None, lim
             "error_excerpt": clean_text(r.get("error_excerpt") or "")[-1500:] or None,
             "attempts": attempts,
         }
-        attempts.append({"backend": backend, "stage": "smoke", "reason": reason})
-        log_event(paths.logs, model.id, "smoke", run["status"], backend=backend, reason=reason,
+        attempts.append({"backend": backend, "stage": gate, "reason": reason})
+        log_event(paths.logs, model.id, gate, run["status"], backend=backend, reason=reason,
                   rtf=rtf, projected=projected, device=device)
         if run["status"] == "ok" or not (reason and reason.startswith(FALLBACK_REASONS)):
             break
     if not run:
-        run = {"schema_version": 1, "benchmark_version": version, "id": model.id, "gate": "smoke",
+        run = {"schema_version": 1, "benchmark_version": version, "id": model.id, "gate": gate,
                "status": "failed", "reason": attempts[-1]["reason"] if attempts else "NO_BACKEND",
                "error_excerpt": clean_text(setup_error)[-1500:] or None, "attempts": attempts}
     validate(run, "run", f"run of {model.id}")
-    write_json(results_dir / version / model.id / "smoke.json", run)
-    write_stage_status(model, version, "smoke", run["status"] == "ok", run["reason"],
+    write_json(results_dir / version / model.id / f"{gate}.json", run)
+    write_stage_status(model, version, gate, run["status"] == "ok", run["reason"],
                        f"backend {run.get('backend_requested')}, device {run.get('device_actual')}", results_dir)
     return run
