@@ -14,8 +14,11 @@ one Windows 11 PC with an AMD GPU and scores each model's clone of one real spea
 > consumer microphone. These results describe this setup. They are not a general ranking. No score
 > here separates a Dominican accent from a Cuban one.
 
-**Status:** build steps 1–2 of 10 done (project skeleton, privacy guard, `cvt doctor`, test sentences,
-`cvt record`). No models have been tested yet.
+**Status:** build steps 1–3 of 10 done (project skeleton, privacy guard, `cvt doctor`, test sentences,
+`cvt record`, Gate 0 `cvt desk`). Gate 0 read all 21 model cards: **7 models go on to testing**
+(Chatterbox, F5-TTS, Fish Audio S2 Pro, OpenVoice V2, Qwen3-TTS, VoxCPM2, XTTS-v2). The other 14 are
+excluded with a reason code and a quote from their card (`results/es-DO_v1/<id>/status.json`). No model
+has run yet.
 
 ## What is measured
 
@@ -71,7 +74,7 @@ uv run --project harness cvt --help      # list available commands
 | `cvt doctor` | Checks the PC: GPU, installed tools, the `CVT_DATA_DIR` folder, and the privacy hook (which it turns on). `--probe-backends` also tests whether PyTorch can use the GPU (ROCm), the CPU, or DirectML. | available |
 | `cvt privacy-check` | Blocks audio, model weights, archives, files over 1 MB, and your Windows home path or username. Git runs it on every commit. | available |
 | `cvt record` | Guided recording of your voice, set by set (`--set A`, `--status`, `--list-devices`). See [docs/RECORDING.md](docs/RECORDING.md). | available (sets A–D; E comes before Phase 2) |
-| `cvt desk` | Gate 0: checks each model's card for Spanish support and blockers. | planned (step 3) |
+| `cvt desk [id...]` | Gate 0: reads each `models/<id>/model.yaml` (filled from the model card) and marks the model `candidate` or `excluded` with a reason code such as `NOT_SPANISH`. Writes `results/<version>/<id>/status.json`. | available |
 | `cvt setup`, `cvt smoke` | Build a model's environment, then a 3-sentence test run (Gate 1). | planned (step 4) |
 | `cvt score` | Automatic scores: timbre, words, accent markers, naturalness. | planned (step 5) |
 | `cvt run` | Full test run of a model (Gate 2), with the 20-minute limit. | planned (step 6) |

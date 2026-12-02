@@ -1,0 +1,36 @@
+# Gate 0 record for F5-TTS with Spanish weights (jpgallegoar/F5-Spanish). Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: f5-tts
+name: F5-TTS with Spanish weights (jpgallegoar/F5-Spanish)
+licence: MIT (code); CC0-1.0 (Spanish weights, per upstream SHARED.md)
+upstream:
+  repo: https://github.com/SWivid/F5-TTS
+  commit: null
+weights:
+  hf_id: jpgallegoar/F5-Spanish
+  revision: null
+  available: true
+spanish:
+  official: false
+  evidence_quote: 'SHARED.md: "F5-TTS Base @ es @ jpgallegoar" (Voxpopuli & Crowdsourced & TEDx, 218 hours). Official
+    weights: "zh & en".'
+  card_url: https://github.com/SWivid/F5-TTS/blob/main/src/f5_tts/infer/SHARED.md
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: CLI takes --ref_audio and --ref_text; "Leave --ref_text "" will have ASR model transcribe".
+  max_ref_seconds: null
+  needs_ref_text: false
+windows_supported: null
+known_cuda_only_deps: []
+python: '3.11'
+backends:
+- rocm
+- cpu
+settings: {}
+finetune:
+  available: true
+  entrypoint: f5-tts_finetune-cli
+community_weights_of: SWivid/F5-TTS
+notes: Official F5-TTS code, unchanged; only the checkpoint is the community Spanish one that upstream lists.

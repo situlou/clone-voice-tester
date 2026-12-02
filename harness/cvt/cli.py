@@ -1,7 +1,7 @@
 """cvt command line.
 
-Build step 1 provides `doctor` and `privacy-check`. The other commands in the
-design (record, desk, setup, smoke, run, score, rate, reveal, report, variants,
+Available: init, install-tools, doctor, privacy-check, record, desk. The other
+commands in the design (setup, smoke, run, score, rate, reveal, report, variants,
 ft-smoke, finetune, clean) arrive in later build steps.
 """
 
@@ -94,6 +94,23 @@ def install_tools(
     except ToolError as e:
         typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1) from None
+
+
+@app.command()
+def desk(
+    model_ids: Annotated[list[str] | None, typer.Argument(help="Only these model ids (default: all).")] = None,
+) -> None:
+    """Gate 0: decide from each models/<id>/model.yaml which models are worth installing."""
+    from cvt.desk import run_desk, summary
+    from cvt.models import ModelError, discover, select
+
+    try:
+        records = run_desk(select(discover(), model_ids))
+    except ModelError as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(summary(records))
+    typer.echo("Written to results/<version>/<id>/status.json")
 
 
 @app.command()

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cvt/status.schema.json",
+  "title": "results/<version>/<id>/status.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "benchmark_version", "id", "name", "stage", "status", "reason",
+               "evidence_quote", "card_url", "checked"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "benchmark_version": {"type": "string"},
+    "id": {"type": "string"},
+    "name": {"type": "string"},
+    "stage": {"enum": ["desk", "setup", "smoke", "run", "finetune"]},
+    "status": {"enum": ["candidate", "excluded", "ok", "failed"]},
+    "reason": {"type": ["string", "null"]},
+    "evidence_quote": {"type": "string"},
+    "card_url": {"type": "string"},
+    "checked": {"type": "string"},
+    "notes": {"type": "string"}
+  }
+}

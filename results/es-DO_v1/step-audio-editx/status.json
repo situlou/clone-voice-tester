@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "step-audio-editx",
+  "name": "Step-Audio-EditX (StepFun)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "Excellent zero-shot TTS cloning for Mandarin, English, Sichuanese, and Cantonese. (Spanish appears only in the \"Feature Support Plan\".)",
+  "card_url": "https://huggingface.co/stepfun-ai/Step-Audio-EditX",
+  "checked": "2026-12-01",
+  "notes": "Card: \"An NVIDIA GPU with CUDA support is required.\" and \"Tested operating system: Linux.\""
+}

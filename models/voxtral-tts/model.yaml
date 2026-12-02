@@ -1,0 +1,39 @@
+# Gate 0 record for Voxtral TTS (Voxtral-4B-TTS-2603). Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: voxtral-tts
+name: Voxtral TTS (Voxtral-4B-TTS-2603)
+licence: CC-BY-NC-4.0
+upstream:
+  repo: https://github.com/vllm-project/vllm-omni
+  commit: null
+weights:
+  hf_id: mistralai/Voxtral-4B-TTS-2603
+  revision: null
+  available: true
+spanish:
+  official: true
+  evidence_quote: 'Multilingual support**: English, French, Spanish, German, Italian, Portuguese, Dutch, Arabic,
+    and Hindi.'
+  card_url: https://huggingface.co/mistralai/Voxtral-4B-TTS-2603
+  checked: '2026-12-01'
+cloning:
+  zero_shot: false
+  evidence_quote: Open weights ship "20 preset voices"; the card says "For voice customization, visit our AI Studio"
+    (hosted).
+  max_ref_seconds: null
+  needs_ref_text: null
+windows_supported: null
+known_cuda_only_deps:
+- pkg: vllm
+  required: true
+  note: 'Only documented inference: "vllm serve mistralai/Voxtral-4B-TTS-2603 --omni" (vllm >= 0.18.0).'
+python: '3.12'
+backends:
+- rocm
+settings: {}
+finetune:
+  available: false
+  entrypoint: null
+community_weights_of: null
+notes: Mistral lists this checkpoint as deprecated (2026-10-31) in favour of Voxtral TTS 3.

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "glm-tts",
+  "name": "GLM-TTS (Zhipu AI)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "Bilingual Support: Optimized for Chinese and English mixed text.",
+  "card_url": "https://huggingface.co/zai-org/GLM-TTS",
+  "checked": "2026-12-01"
+}

@@ -1,0 +1,36 @@
+# Gate 0 record for Coqui XTTS-v2. Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: xtts-v2
+name: Coqui XTTS-v2
+licence: Coqui Public Model License (weights); MPL-2.0 (code)
+upstream:
+  repo: https://github.com/coqui-ai/TTS
+  commit: null
+weights:
+  hf_id: coqui/XTTS-v2
+  revision: null
+  available: true
+spanish:
+  official: true
+  evidence_quote: 'XTTS-v2 supports 17 languages: English (en), Spanish (es), French (fr), German (de),'
+  card_url: https://huggingface.co/coqui/XTTS-v2
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: clone voices into different languages by using just a quick 6-second audio clip
+  max_ref_seconds: null
+  needs_ref_text: false
+windows_supported: null
+known_cuda_only_deps: []
+python: '3.11'
+backends:
+- rocm
+- cpu
+settings:
+  language: es
+finetune:
+  available: true
+  entrypoint: recipes/ljspeech
+community_weights_of: null
+notes: coqui-ai/TTS is "tested on Ubuntu 18.04 with python >= 3.9, < 3.12."

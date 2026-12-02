@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "vibevoice",
+  "name": "VibeVoice 1.5B (Microsoft)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "the model is trained only on English and Chinese data",
+  "card_url": "https://huggingface.co/microsoft/VibeVoice-1.5B",
+  "checked": "2026-12-01",
+  "notes": "GitHub (2025-09-05): \"we have removed the VibeVoice-TTS code from this repository.\""
+}

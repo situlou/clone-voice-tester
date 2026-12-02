@@ -10,6 +10,7 @@ dependencies = [
     "numpy>=1.26",
     "sounddevice>=0.4.6",
     "soundfile>=0.12",
+    "jsonschema>=4.21",
 ]
 
 [project.scripts]

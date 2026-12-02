@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "indextts-2",
+  "name": "IndexTTS-2 (bilibili)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "The IndexTTS-2 card tags only English and Chinese. The README says IndexTTS-2.5 \"supports Chinese, English, Japanese, Spanish and Arabic\".",
+  "card_url": "https://huggingface.co/IndexTeam/IndexTTS-2",
+  "checked": "2026-12-01",
+  "notes": "IndexTTS-2.5 (IndexTeam/IndexTTS-2.5) lists Spanish; it could be added later as its own model folder."
+}

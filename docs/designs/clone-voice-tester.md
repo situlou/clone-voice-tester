@@ -1177,6 +1177,21 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
 *   **Sentence markers (step 2):** `es-DO_v1.tsv` lists markers as `word:type` (types `s_final`, `rl`, `d_inter`, `z_c`, `n_final`) rather than character positions. A test checks that every marker word appears in its sentence.
 *   **Sentence count (step 2):** `es-DO_v1` has 28 sentences: the 25 planned, plus 3 short Dominican phrases the author asked for (S26 "¡Qué lo que, manito!" for KLK, S27 "Plátano maduro no vuelve a verde.", S28 "¡Los bobos son míos!"). Short phrases make the per-sentence Words score noisier, which is accepted. Abbreviations like "KLK" are written out, because models would read the letters and Whisper writes the words.
 *   **Microphone (step 2):** `cvt record` uses the WASAPI entry of the Windows default microphone at 48 kHz unless `--device` is given, because the MME entry may resample silently.
+- **Gate 0 (step 3, 2026-12-01).** `cvt desk` read the 21 model cards. Seven are candidates: chatterbox
+  (Multilingual), f5-tts, fish-speech (pinned to S2 Pro), openvoice-v2, qwen3-tts (1.7B Base), voxcpm2 and
+  xtts-v2. Decisions taken while filling `model.yaml`:
+  - **f5-tts** uses the community Spanish checkpoint `jpgallegoar/F5-Spanish`, which upstream lists in its
+    own `SHARED.md`. The code stays official and unchanged, so this uses `community_weights_of` rather than a
+    fork. The official weights are zh/en only.
+  - **orpheus** is the Canopy Labs `3b-es_it` research release (the base model is English only). It is
+    excluded as `CUDA_ONLY_DEP:vllm`, because the only documented inference package runs on vLLM.
+  - **voxtral-tts** is excluded as `NO_ZERO_SHOT_CLONING`: the open weights have 20 preset voices, and
+    custom voices go through Mistral's hosted AI Studio.
+  - **cosyvoice2-0.5b** and **indextts-2** are excluded as `NOT_SPANISH`, but their newer releases
+    (Fun-CosyVoice 3.0, IndexTTS-2.5) list Spanish. Each can be added later as a new model folder.
+  - `windows_supported: null` means the card says nothing about Windows, so Gate 1 decides. Only an explicit
+    "Linux only" statement gives `NO_WINDOWS`.
+  - Unquoted YAML dates are read as text, so `checked: 2026-12-01` works without quotes.
 
 <!-- Provenance: Indicates initial structural drafting via EGM. -->
 

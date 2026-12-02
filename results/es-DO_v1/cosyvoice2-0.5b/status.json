@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "cosyvoice2-0.5b",
+  "name": "CosyVoice2-0.5B (FunAudioLLM)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "The only list naming Spanish (\"Covers 9 common languages (... Spanish ...)\") describes Fun-CosyVoice 3.0, not CosyVoice2.",
+  "card_url": "https://huggingface.co/FunAudioLLM/CosyVoice2-0.5B",
+  "checked": "2026-12-01",
+  "notes": "Fun-CosyVoice 3.0 lists Spanish; it could be added later as its own model folder."
+}

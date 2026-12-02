@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "styletts2",
+  "name": "StyleTTS 2 (LibriTTS checkpoint)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "You can train on any language you want, but you will need to use a pre-trained PL-BERT model for that language.",
+  "card_url": "https://github.com/yl4579/StyleTTS2",
+  "checked": "2026-12-01",
+  "notes": "Only English checkpoints are released; Spanish needs a Spanish PL-BERT and full training."
+}

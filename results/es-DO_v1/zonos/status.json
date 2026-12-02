@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "zonos",
+  "name": "Zonos v0.1 transformer (Zyphra)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "Multilingual support: Zonos-v0.1 supports English, Japanese, Chinese, French, and German",
+  "card_url": "https://github.com/Zyphra/Zonos",
+  "checked": "2026-12-01",
+  "notes": "Repo \"only supports Linux systems\"; Windows only through a third-party fork (not allowed here)."
+}
