@@ -3,7 +3,7 @@
   "benchmark_version": "es-DO_v1",
   "id": "voxcpm2",
   "name": "VoxCPM2 (OpenBMB)",
-  "stage": "smoke",
+  "stage": "run",
   "status": "ok",
   "reason": null,
   "evidence_quote": "",

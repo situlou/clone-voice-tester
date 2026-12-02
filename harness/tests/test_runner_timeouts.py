@@ -140,3 +140,58 @@ def test_run_json_has_no_private_keys(paths, tmp_path):
 
     run = _smoke(paths, tmp_path, _dummy())
     assert not FORBIDDEN_RESULT_KEYS & set(run)
+
+
+# ---- Gate 2 (cvt run)
+
+def _run(paths, tmp_path, model, limits=FAST, **kw):
+    return runner.full_run(model, paths, limits=limits, results_dir=tmp_path / "results",
+                           python=sys.executable, **kw)
+
+
+def test_full_run_makes_every_clip_and_drops_stale_ones(paths, tmp_path):
+    smoke = _smoke(paths, tmp_path, _dummy())
+    out = paths.artifacts / smoke["benchmark_version"] / "_dummy" / f"run-{smoke['backend_requested']}"
+    out.mkdir(parents=True)
+    (out / "S99_s9.wav").write_bytes(b"old")
+    run = _run(paths, tmp_path, _dummy())
+    assert run["status"] == "ok", run
+    assert run["gate"] == "run"
+    assert run["clips"] == len(runner.sentences()) * 3
+    assert len(list(out.glob("S*_s*.wav"))) == run["clips"]
+    assert not (out / "S99_s9.wav").exists()
+    results = tmp_path / "results" / run["benchmark_version"] / "_dummy"
+    assert json.loads((results / "run.json").read_text(encoding="utf-8"))["status"] == "ok"
+    assert json.loads((results / "smoke.json").read_text(encoding="utf-8"))["gate"] == "smoke"
+    with pytest.raises(runner.RunError, match="already"):
+        _run(paths, tmp_path, _dummy())
+
+
+def test_full_run_needs_gate_1(paths, tmp_path):
+    with pytest.raises(runner.RunError, match="no smoke"):
+        _run(paths, tmp_path, _dummy())
+
+
+def test_projected_over_limit_blocks_full_run(paths, tmp_path):
+    _manifest(paths.recordings / "C", {"S01": ("x", 50_000.0)})
+    _smoke(paths, tmp_path, _dummy(gen_delay_s=0.2))
+    with pytest.raises(runner.RunError, match="projected"):
+        _run(paths, tmp_path, _dummy())
+
+
+def test_full_run_over_limit_is_stopped(paths, tmp_path):
+    _smoke(paths, tmp_path, _dummy())
+    limits = runner.Limits(load_s=20, sentence_s=20, generation_s=1.0, setup_s=20)
+    run = _run(paths, tmp_path, _dummy(gen_delay_s=3), limits)
+    assert run["status"] == "failed"
+    assert run["reason"] == "TIMEBOX_EXCEEDED"
+
+
+def test_lock_hash_ignores_line_endings(tmp_path, monkeypatch):
+    from cvt import envs
+
+    monkeypatch.setattr(envs, "backend_dir", lambda model, backend: tmp_path)
+    (tmp_path / "uv.lock").write_bytes(b"a\nb\n")
+    lf = envs.lock_hash(None, "cpu")
+    (tmp_path / "uv.lock").write_bytes(b"a\r\nb\r\n")
+    assert envs.lock_hash(None, "cpu") == lf

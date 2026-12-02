@@ -10,4 +10,6 @@ Design: `docs/designs/clone-voice-tester.md` (source of truth for scope and deci
   exposes may be chosen.
 - `results/` and the README tables between `<!-- cvt:... -->` markers are generated. Never hand-edit them.
 - Committed text must not contain the Windows home path or username. Use `cvt.privacy.clean_text`.
-- Before committing, run `uv run --project harness pytest` (and `scoring/` tests once that package exists).
+- Before committing, run `uv run --project harness pytest` and the scoring tests in their own environment
+  (built by `cvt setup _scoring`): `<CVT_DATA_DIR>/envs/_scoring/Scripts/python -m pytest scoring/tests`.
+- `scoring/` (the `cvt_scoring` package) also never imports `cvt`; `cvt score` runs it as a separate process.
