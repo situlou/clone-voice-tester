@@ -17,7 +17,8 @@ def _scores(**extra):
         "kpi": {"timbre": _stats(80), "words": _stats(90), "accent": None, "natural": None},
         "timbre": {"similarity": {"ecapa": _stats(0.6)}, "anchors": {"ecapa": {"ceiling": 0.8, "floor": 0.2}}},
         "words": {"wer": _stats(0.1), "cer": _stats(0.05), "wer_real": _stats(0.08), "cer_real": _stats(0.04)},
-        "accent_markers": {"status": "ok", "self_detection": 0.7, "match": _stats(60), "reason": None},
+        "accent_markers": {"status": "ok", "author_features": 55, "author_markers": 132, "features": _stats(10),
+                           "match": _stats(78), "clip_features_rate": 0.02, "reason": None},
         "naturalness_utmos": {"model": _stats(3.9), "real": _stats(4.1), "ratio": 0.95},
         "versions": {"normalize": "norm-1"},
     }

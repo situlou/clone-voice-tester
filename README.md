@@ -87,7 +87,8 @@ uv run --project harness cvt --help      # list available commands
 | `cvt desk [id...]` | Gate 0: reads each `models/<id>/model.yaml` (filled from the model card) and marks the model `candidate` or `excluded` with a reason code such as `NOT_SPANISH`. Writes `results/<version>/<id>/status.json`. | available |
 | `cvt setup <id>` | Builds the model's locked environment (`--backend rocm\|cpu`) and downloads its weights into the data folder. | available |
 | `cvt smoke <id>` | Gate 1: 3 sentences with your set-A reference, run twice (warm-up, then measured). Records the device actually used, speed (real-time factor), peak VRAM/RAM, and whether a full run fits in 20 minutes. Tries the next backend on hardware failures. | available |
-| `cvt score` | Automatic scores: timbre, words, accent markers, naturalness. | planned (step 5) |
+| `cvt setup _scoring` | Builds the separate scoring environment (CPU) and downloads the pinned scorers: ECAPA and WavLM speaker encoders, Whisper large-v3, a wav2vec2 phoneme recognizer, UTMOS22, and the 20 floor voices. | available |
+| `cvt score <id>\|--all` | Automatic scores on stored clips. **Timbre** is speaker similarity to your set B, scaled between other speakers (0) and your own recordings (100). **Words** is Whisper's error rate compared with your own reading of the same sentence. Also reported: **accent markers** (the share of your Caribbean sounds the clip reproduces) and **UTMOS**. `--gate smoke` gives a private preview; `--self-check` scores your own set C. | available |
 | `cvt run` | Full test run of a model (Gate 2), with the 20-minute limit. | planned (step 6) |
 | `cvt rate`, `cvt reveal` | Your blind listening ratings in a local web page, then matching ratings to models. | planned (step 7) |
 | `cvt report` | Writes the tables in this README. | planned (step 8) |

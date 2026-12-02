@@ -131,10 +131,11 @@ class Scorer:
         cache_file.write_text(json.dumps({"key": key, "twins": twins}, ensure_ascii=False, indent=1), encoding="utf-8")
 
         labelled = [m for t in twins.values() for m in t["markers"] if m.get("label") is not None]
-        detection = sum(m["caribbean"] for m in labelled) / len(labelled) if labelled else 0.0
+        features = sum(m["caribbean"] for m in labelled)
+        detection = features / len(labelled) if labelled else 0.0
         self._real = {"emb_b": emb_b, "anchor": anchor, "twins": twins, "c_audio": c_audio,
-                      "marker_detection": detection,
-                      "markers_enabled": detection >= float(self.cfg["accent_markers"]["min_self_detection"]),
+                      "marker_detection": detection, "marker_features": features, "markers_labelled": len(labelled),
+                      "markers_enabled": features >= int(self.cfg["accent_markers"]["min_self_features"]),
                       "utmos_real": kpi.stats(t["utmos"] for t in twins.values())}
         return self._real
 
@@ -169,7 +170,8 @@ class Scorer:
                        words=kpi.words_score(er["wer"], twin["wer"], float(self.cfg["words"]["max_worse"])))
             labels = self.markers.labels(s["text"], accent_markers.parse_markers(s["markers"]), audio)
             row["markers"] = labels
-            row["accent_markers"] = accent_markers.match_score(labels, twin["markers"])
+            row["accent_markers"] = accent_markers.feature_score(labels, twin["markers"])
+            row["marker_match"] = accent_markers.match_score(labels, twin["markers"])
             row["utmos"] = self.utmos(audio)
             details.append(row)
             log(f"{item['id']} {path.name}: timbre {row['timbre']:.0f} words {row['words']:.0f} "
@@ -205,11 +207,16 @@ class Scorer:
                       "cer_real": kpi.stats(r["cer_real"] for r in details)},
             "accent_markers": {
                 "status": "ok" if real["markers_enabled"] else "disabled",
-                "self_detection": round(real["marker_detection"], 3),
-                "match": kpi.stats(r["accent_markers"] for r in details if r["accent_markers"] is not None),
+                "author_features": real["marker_features"],
+                "author_markers": real["markers_labelled"],
+                "features": kpi.stats(r["accent_markers"] for r in details if r["accent_markers"] is not None),
+                "match": kpi.stats(r["marker_match"] for r in details if r["marker_match"] is not None),
+                "clip_features_rate": round(
+                    sum(m.get("caribbean", False) for r in details for m in r["markers"])
+                    / max(1, sum(m.get("label") is not None for r in details for m in r["markers"])), 3),
                 "reason": None if real["markers_enabled"] else
-                f"the recognizer found Caribbean features in only {real['marker_detection']:.0%} of the markers in "
-                f"the author's own set C (needs {float(self.cfg['accent_markers']['min_self_detection']):.0%})",
+                f"the recognizer found only {real['marker_features']} Caribbean features in the author's own set C "
+                f"(needs {int(self.cfg['accent_markers']['min_self_features'])})",
             },
             "naturalness_utmos": {"model": utmos, "real": real["utmos_real"],
                                   "ratio": round(utmos["mean"] / ur, 3) if utmos["mean"] and ur else None},

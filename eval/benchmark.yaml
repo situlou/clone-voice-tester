@@ -44,7 +44,9 @@ scoring:
   accent_markers:
     recognizer: {hf_id: facebook/wav2vec2-xlsr-53-espeak-cv-ft, revision: 2c733782da5604684829819a5eb744c193fe9398}
     espeak_voice: es    # expected (Castilian) phonemes; markers compare the clip with its real twin
-    min_self_detection: 0.6
+    # Score = % of the author's own Caribbean features (s/r dropped, r->l, ...) that a clip reproduces.
+    # Off if the recognizer finds fewer than this many such features in the author's set C.
+    min_self_features: 20
   naturalness:
     # torch.hub pinned to the v1.2.0 commit (a tag can move; a commit cannot)
     utmos: {repo: "tarepan/SpeechMOS:ed25eacbfa42b99156c36ebec67a733b5dbb9b79", tag: v1.2.0, entry: utmos22_strong}

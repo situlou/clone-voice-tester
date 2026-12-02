@@ -5,10 +5,12 @@ is compared with the author's real twin of the same sentence:
   1. espeak-ng gives each word's expected (standard) phonemes.
   2. A wav2vec2 phoneme recognizer transcribes the audio (no word boundaries).
   3. An edit-distance alignment maps each expected phoneme to what was heard (or to nothing).
-  4. The marked sound gets a label ("s", "h", "0" = dropped, ...). Score = % of markers whose label in
-     the clip equals the label in the twin.
-Self-check: if the author's own set C shows Caribbean labels for fewer than min_self_detection of the
-markers, the recognizer cannot see these features and the check is reported as disabled.
+  4. The marked sound gets a label ("s", "h", "0" = dropped, ...) and a Caribbean flag.
+Score = % of the author's Caribbean features (markers where the real twin sounds Caribbean) that the
+clip also says the Caribbean way. Markers where the author speaks the standard way do not count, so
+a model is not rewarded for standard pronunciation the author happens to share.
+Self-check: if the recognizer finds fewer than min_self_features Caribbean features in the author's
+own set C, it cannot see this accent and the check is reported as disabled.
 """
 
 from __future__ import annotations
@@ -175,7 +177,14 @@ class Checker:
         return out
 
 
+def feature_score(clip: list[dict], twin: list[dict]) -> float | None:
+    """% of the twin's Caribbean features that the clip reproduces (None if the twin has none)."""
+    pairs = [a for a, b in zip(clip, twin, strict=True) if b.get("caribbean") and a["label"] is not None]
+    return 100.0 * sum(bool(a.get("caribbean")) for a in pairs) / len(pairs) if pairs else None
+
+
 def match_score(clip: list[dict], twin: list[dict]) -> float | None:
+    """% of markers with the same label as the twin (all markers; reported for reference)."""
     pairs = [(a["label"], b["label"]) for a, b in zip(clip, twin, strict=True)
              if a["label"] is not None and b["label"] is not None]
     return 100.0 * sum(a == b for a, b in pairs) / len(pairs) if pairs else None

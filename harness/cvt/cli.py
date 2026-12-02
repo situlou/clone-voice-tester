@@ -1,8 +1,8 @@
 """cvt command line.
 
-Available: init, install-tools, doctor, privacy-check, record, desk. The other
-commands in the design (setup, smoke, run, score, rate, reveal, report, variants,
-ft-smoke, finetune, clean) arrive in later build steps.
+Available: init, install-tools, doctor, privacy-check, record, desk, setup, smoke, score.
+The other commands in the design (run, rate, reveal, report, variants, ft-smoke,
+finetune, clean) arrive in later build steps.
 """
 
 from __future__ import annotations
@@ -216,7 +216,7 @@ def score(
     typer.echo(f"\n{'model':<14} {'clips':>5} {'timbre':>7} {'words':>6} {'markers':>8} {'UTMOS':>6} {'(real)':>6}")
     for s in results:
         k, mk, ut = s["kpi"], s["accent_markers"], s["naturalness_utmos"]
-        markers = f"{mk['match']['mean']:.0f}" if mk["status"] == "ok" and mk["match"]["mean"] is not None else "off"
+        markers = f"{mk['features']['mean']:.0f}" if mk["status"] == "ok" and mk["features"]["mean"] is not None else "off"
         typer.echo(f"{s['id']:<14} {s['clips']:>5} {k['timbre']['mean']:>7.1f} {k['words']['mean']:>6.1f} "
                    f"{markers:>8} {ut['model']['mean']:>6.2f} {ut['real']['mean']:>6.2f}")
     if gate == "smoke":

@@ -37,3 +37,12 @@ def test_match_score_ignores_unknown():
     clip = [{"label": "s"}, {"label": "0"}, {"label": None}]
     twin = [{"label": "s"}, {"label": "h"}, {"label": "s"}]
     assert am.match_score(clip, twin) == 50.0
+
+
+def test_feature_score_counts_only_the_authors_features():
+    twin = [{"label": "0", "caribbean": True}, {"label": "s", "caribbean": False}, {"label": "l", "caribbean": True}]
+    standard = [{"label": "s", "caribbean": False}, {"label": "s", "caribbean": False}, {"label": "r", "caribbean": False}]
+    caribbean = [{"label": "h", "caribbean": True}, {"label": "s", "caribbean": False}, {"label": "l", "caribbean": True}]
+    assert am.feature_score(standard, twin) == 0.0      # standard speech is not rewarded
+    assert am.feature_score(caribbean, twin) == 100.0   # "h" for a dropped s still counts as Caribbean
+    assert am.feature_score(standard, [{"label": "s", "caribbean": False}] * 3) is None

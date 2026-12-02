@@ -347,7 +347,7 @@ Only these normalized copies are scored and played.
 - Each clip is compared with the set B recordings.
 - Anchors per encoder:
   - **Ceiling:** the average similarity of set B clips to each other.
-  - **Floor:** the average similarity of set B to a fixed list of 20 other Spanish-speaking voices from Mozilla Common Voice (es). This list is downloaded by `cvt setup _scoring`, and its IDs are pinned in `eval/anchors/timbre_floor.tsv`.
+  - **Floor:** the average similarity of set B to a fixed list of 20 other Spanish-speaking voices: the 20 speakers of the Multilingual LibriSpeech Spanish test split (CC-BY-4.0), 3 utterances each. This list is downloaded by `cvt setup _scoring`, and its IDs are pinned in `eval/anchors/timbre_floor.tsv`. (Mozilla Common Voice, the first choice, has left Hugging Face and needs an account.)
 - Score = 100 × clamp((s − floor) / (ceiling − floor), 0, 1), averaged over the two encoders.
 
 **Words.**
@@ -367,7 +367,7 @@ Only these normalized copies are scored and played.
   - 3 = Caribbean but not Dominican
   - 4 = mostly Dominican, with slips
   - 5 = sounds like me
-- **Automatic marker check** (reported, not in Overall): whether specific sounds in the clip match its real twin. These are the "th" sound in z/c, final "s" weakening, the syllable-final "r"/"l" swap, and dropped "d" between vowels. They are measured with a wav2vec2 phoneme recognizer. If the recognizer cannot find these features in the author's own real recordings, the check is turned off and the README says why.
+- **Automatic marker check** (reported, not in Overall): the share of the author's own Caribbean features that the clip reproduces. The markers are the "th" sound in z/c, syllable-final "s" weakening, the syllable-final "r"/"l" swap, syllable-final "n", and dropped "d" between vowels. They are measured with a wav2vec2 phoneme recognizer. Only markers where the author's real twin sounds Caribbean count, so standard pronunciation the author happens to share earns nothing. If the recognizer finds fewer than 20 such features in the author's set C, the check is turned off and the README says why.
 
 **Naturalness.**
 - The main score is the blind human rating, mapped the same way.
@@ -586,7 +586,7 @@ The README shows the change per KPI from the base row.
 
 *   `concepts_brief.md`: the brainstorm brief and the Goldfish review findings this design is based on.
 *   Model cards and repositories of the 21 candidates, read at Gate 0. Links are recorded per model in `models/<id>/model.yaml`.
-*   Mozilla Common Voice (Spanish): source of the 20 "other speaker" voices that set the timbre floor.
+*   Multilingual LibriSpeech (Spanish test split, CC-BY-4.0): source of the 20 "other speaker" voices that set the timbre floor.
 
 ### Future Improvements
 
@@ -1003,7 +1003,8 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
     - For each sentence, `eval/sentences/es-DO_v1.tsv` lists marker positions: "th" sound for z/c, final -s, syllable-final r/l, and intervocalic -d-.
     - A wav2vec2 phoneme recognizer transcribes the clip and the twin. At each marker, the tool checks whether the clip's realization matches the twin's.
     - Score = percentage of markers that match.
-    - **Self-check:** if the recognizer finds fewer than 60% of the expected Caribbean features in the author's own set C, the check is marked `disabled` with that reason.
+    - **Score:** % of the author's Caribbean features (markers where the twin sounds Caribbean) that the clip also says the Caribbean way. The plain label match over all markers is stored beside it for reference.
+    - **Self-check:** if the recognizer finds fewer than 20 Caribbean features in the author's own set C, the check is marked `disabled` with that reason.
 
 ##### 38. `scoring/cvt_scoring/naturalness.py` (Create)
 
@@ -1055,7 +1056,7 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
 ##### 43. `eval/anchors/timbre_floor.tsv` (Create)
 
 *   **Type / Scope**: Timbre floor reference.
-*   **Proposed Changes**: 20 Mozilla Common Voice (es) clip IDs from 20 different speakers, male and female, with the dataset version. Downloaded into `CVT_DATA_DIR` by the scoring setup.
+*   **Proposed Changes**: 60 Multilingual LibriSpeech (Spanish test split) utterance IDs, 3 from each of its 20 speakers, with the dataset revision in `eval/benchmark.yaml`. Downloaded into `CVT_DATA_DIR` by the scoring setup.
 
 #### Results and docs
 
@@ -1227,6 +1228,25 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
     - fish-speech: `tensorboard==2.20.0`, the version in upstream's own `uv.lock`. Newer tensorboard
       needs protobuf 6, which upstream caps below 6.
   - Re-running `cvt desk` keeps a later-stage status (smoke, run) unless the model is now excluded.
+- **Scoring (step 5, 2026-12-02).**
+  - The scoring environment (`scoring/`, package `cvt_scoring`) is built in `envs/_scoring` by
+    `cvt setup _scoring`, which also downloads every scorer at the revision pinned in
+    `eval/benchmark.yaml` and embeds the floor voices once.
+  - It uses torch/torchaudio 2.8 (CPU): SpeechBrain 1.0.3 still calls torchaudio APIs removed in 2.9.
+  - The timbre floor uses Multilingual LibriSpeech (Spanish test split) instead of Common Voice, which
+    has left Hugging Face. That split has exactly 20 speakers; 3 utterances (6-20 s) each are pinned.
+  - Text normalization also drops a syllable-final "s" inside a word and collapses doubled consonants,
+    so "lo mimmo" equals "los mismos". Numbers become words, so Whisper's "8:00" matches "ocho".
+  - **Accent markers, changed by the author:** the 60% self-detection rule would have switched the check
+    off. In careful reading the author says many marked sounds the standard way, and the recognizer
+    found Caribbean features at 55 of 132 markers (42%). The plain "match with the twin" gave every
+    model about 78% even though none dropped an "s". The check now scores the share of the author's
+    own features that a clip reproduces. It stays on with at least 20 features. First result on the
+    Gate 1 clips: the author's own recordings 100, Qwen3-TTS 33, XTTS-v2, VoxCPM2 and Chatterbox 0.
+  - `s_final` and `n_final` markers mean syllable-final ("esta", "mismo", "cuanto"), as the sentence
+    file uses them, not only word-final.
+  - `cvt score --gate smoke` scores Gate 1 clips as a private preview. Only `run` (Gate 2) scores are
+    published. `--self-check` scores the author's own set C and publishes it as `_self`, the ceiling.
   - New reason code `BACKEND_LIMIT:<feature>`: the backend's PyTorch build lacks a feature the model
     needs. It falls back to the next backend. AMD's Windows ROCm torch has no `torch.distributed`,
     which F5-TTS's vocoder imports.

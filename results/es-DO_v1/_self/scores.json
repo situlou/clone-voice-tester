@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "_self",
+  "gate": "real",
+  "clips": 28,
+  "kpi": {
+    "timbre": {
+      "mean": 95.3551,
+      "sd": 5.4183,
+      "n": 28
+    },
+    "words": {
+      "mean": 100.0,
+      "sd": 0.0,
+      "n": 28
+    },
+    "accent": null,
+    "natural": null
+  },
+  "timbre": {
+    "similarity": {
+      "ecapa": {
+        "mean": 0.7424,
+        "sd": 0.053,
+        "n": 28
+      },
+      "wavlm": {
+        "mean": 0.9647,
+        "sd": 0.015,
+        "n": 28
+      }
+    },
+    "anchors": {
+      "ecapa": {
+        "ceiling": 0.7813,
+        "floor": 0.1258
+      },
+      "wavlm": {
+        "ceiling": 0.9715,
+        "floor": 0.6665
+      }
+    }
+  },
+  "words": {
+    "wer": {
+      "mean": 0.0497,
+      "sd": 0.1352,
+      "n": 28
+    },
+    "cer": {
+      "mean": 0.0289,
+      "sd": 0.0885,
+      "n": 28
+    },
+    "wer_real": {
+      "mean": 0.0497,
+      "sd": 0.1352,
+      "n": 28
+    },
+    "cer_real": {
+      "mean": 0.0289,
+      "sd": 0.0885,
+      "n": 28
+    }
+  },
+  "accent_markers": {
+    "status": "ok",
+    "author_features": 55,
+    "author_markers": 132,
+    "features": {
+      "mean": 100.0,
+      "sd": 0.0,
+      "n": 25
+    },
+    "match": {
+      "mean": 100.0,
+      "sd": 0.0,
+      "n": 27
+    },
+    "clip_features_rate": 0.417,
+    "reason": null
+  },
+  "naturalness_utmos": {
+    "model": {
+      "mean": 3.229,
+      "sd": 0.2366,
+      "n": 28
+    },
+    "real": {
+      "mean": 3.229,
+      "sd": 0.2366,
+      "n": 28
+    },
+    "ratio": 1.0
+  },
+  "versions": {
+    "normalize": "norm-1",
+    "text_norm": "text-1",
+    "packages": {
+      "torch": "2.8.0+cpu",
+      "torchaudio": "2.8.0+cpu",
+      "speechbrain": "1.0.3",
+      "transformers": "4.57.6",
+      "faster-whisper": "1.2.1",
+      "jiwer": "4.0.0",
+      "soxr": "1.2.0",
+      "pyloudnorm": "0.2.0"
+    },
+    "ecapa": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+    "wavlm": "feb593a6c23c1cc3d9510425c29b0a14d2b07b1e",
+    "whisper": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+    "phoneme_recognizer": "2c733782da5604684829819a5eb744c193fe9398",
+    "utmos": "tarepan/SpeechMOS:ed25eacbfa42b99156c36ebec67a733b5dbb9b79"
+  }
+}

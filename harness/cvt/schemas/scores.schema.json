@@ -55,11 +55,15 @@
     },
     "accent_markers": {
       "type": "object",
-      "required": ["status", "self_detection", "match", "reason"],
+      "required": ["status", "author_features", "author_markers", "features", "match", "clip_features_rate",
+                   "reason"],
       "properties": {
         "status": {"enum": ["ok", "disabled"]},
-        "self_detection": {"type": "number"},
-        "match": {"$ref": "#/$defs/stats"},
+        "author_features": {"type": "integer", "description": "Caribbean features found in the author's set C."},
+        "author_markers": {"type": "integer"},
+        "features": {"$ref": "#/$defs/stats", "description": "% of the author's features the clips reproduce."},
+        "match": {"$ref": "#/$defs/stats", "description": "% of all markers labelled like the twin."},
+        "clip_features_rate": {"type": "number"},
         "reason": {"type": ["string", "null"]}
       }
     },
