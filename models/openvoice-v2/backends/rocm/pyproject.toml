@@ -1,0 +1,25 @@
+# openvoice-v2 on AMD ROCm (Windows, gfx120X). Locked by uv.lock next to this file.
+# OpenVoice and MeloTTS are not on PyPI: installed from GitHub at pinned commits.
+# Python 3.10: OpenVoice pins numpy==1.22.0, which has no wheels for newer Pythons.
+[project]
+name = "cvt-model-openvoice-v2-rocm"
+version = "0"
+requires-python = "==3.10.*"
+dependencies = [
+    "myshell-openvoice @ git+https://github.com/myshell-ai/OpenVoice@74a1d147b17a8c3092dd5430504bd83ef6c7eb23",
+    "melotts @ git+https://github.com/myshell-ai/MeloTTS@209145371cff8fc3bd60d7be902ea69cbdb7965a",
+    "torch==2.11.0+rocm7.13.0",
+    "torchaudio==2.11.0+rocm7.13.0",
+    "soundfile",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]
+index-strategy = "unsafe-best-match"
+# AMD's Linux torch wheel requires triton; the Windows wheel does not. Limit it to Linux.
+override-dependencies = ["triton ; sys_platform == 'linux'"]
+
+[[tool.uv.index]]
+name = "rocm-gfx120x"
+url = "https://repo.amd.com/rocm/whl/gfx120X-all/"

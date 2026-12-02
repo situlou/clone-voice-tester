@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "openvoice-v2",
+  "gate": "smoke",
+  "status": "failed",
+  "reason": "INSTALL_FAILED",
+  "error_excerpt": "ckages\\setuptools\\build_meta.py\",\n      line 333, in get_requires_for_build_wheel\n          return self._get_build_requires(config_settings, requirements=[])\n        File\n      \"<DATA>\\cache\\uv\\builds-v0\\.tmpVFhqBf\\lib\\site-packages\\setuptools\\build_meta.py\",\n      line 301, in _get_build_requires\n          self.run_setup()\n        File\n      \"<DATA>\\cache\\uv\\builds-v0\\.tmpVFhqBf\\lib\\site-packages\\setuptools\\build_meta.py\",\n      line 520, in run_setup\n          super().run_setup(setup_script=setup_script)\n        File\n      \"<DATA>\\cache\\uv\\builds-v0\\.tmpVFhqBf\\lib\\site-packages\\setuptools\\build_meta.py\",\n      line 317, in run_setup\n          exec(code, locals())  # noqa: S102 # exec is intentional here\n        File \"<string>\", line 157, in <module>\n        File\n      \"<DATA>\\cache\\uv\\builds-v0\\.tmpVFhqBf\\lib\\site-packages\\Cython\\Build\\Dependencies.py\",\n      line 1154, in cythonize\n          cythonize_one(*args)\n        File\n      \"<DATA>\\cache\\uv\\builds-v0\\.tmpVFhqBf\\lib\\site-packages\\Cython\\Build\\Dependencies.py\",\n      line 1265, in cythonize_one\n          raise CompileError(None, pyx_file)\n      Cython.Compiler.Errors.CompileError: av\\logging.pyx\n\n      hint: This usually indicates a problem with the package or the build\n      environment.\n  help: `av` (v10.0.0) was included because `cvt-model-openvoice-v2-cpu`\n        (v0) depends on `myshell-openvoice` (v0.0.0) which depends on\n        `faster-whisper==0.9.0` (v0.9.0) which depends on `av>=10.dev0,\n        <11.dev0`\n",
+  "attempts": [
+    {
+      "backend": "rocm",
+      "stage": "setup",
+      "reason": "INSTALL_FAILED"
+    },
+    {
+      "backend": "cpu",
+      "stage": "setup",
+      "reason": "INSTALL_FAILED"
+    }
+  ]
+}

@@ -3,10 +3,11 @@
   "benchmark_version": "es-DO_v1",
   "id": "qwen3-tts",
   "name": "Qwen3-TTS 12Hz 1.7B Base",
-  "stage": "desk",
-  "status": "candidate",
+  "stage": "smoke",
+  "status": "ok",
   "reason": null,
-  "evidence_quote": "covers 10 major languages (Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish, and Italian)",
+  "evidence_quote": "",
   "card_url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base",
-  "checked": "2026-12-01"
+  "checked": "2026-12-02",
+  "notes": "backend rocm, device cuda:0"
 }

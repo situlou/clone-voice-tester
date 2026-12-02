@@ -9,7 +9,7 @@ upstream:
   commit: null
 weights:
   hf_id: fishaudio/s2-pro
-  revision: null
+  revision: 1de9996b6be38b745688de084d87a5633f714e4e
   available: true
 spanish:
   official: true

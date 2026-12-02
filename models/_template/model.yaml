@@ -26,7 +26,7 @@ cloning:
 windows_supported: null             # false only if the card says Windows is unsupported -> NO_WINDOWS
 known_cuda_only_deps:               # required: true -> CUDA_ONLY_DEP:<pkg>
   - {pkg: flash-attn, required: false, note: 'Quote the card line.'}
-python: "3.12"                      # AMD's ROCm wheels for Windows are built for 3.12
+python: "3.12"                      # AMD's ROCm wheels for Windows exist for Python 3.10-3.13
 backends: [rocm, cpu]               # tried in this order; directml only for upstream ONNX files
 settings: {}                        # inference settings the model already exposes
 finetune:

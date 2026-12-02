@@ -9,7 +9,7 @@ upstream:
   commit: null
 weights:
   hf_id: coqui/XTTS-v2
-  revision: null
+  revision: 6c2b0d75eae4b7047358e3b6bd9325f857d43f77
   available: true
 spanish:
   official: true
@@ -23,12 +23,13 @@ cloning:
   needs_ref_text: false
 windows_supported: null
 known_cuda_only_deps: []
-python: '3.11'
+python: '3.12'
 backends:
 - rocm
 - cpu
 settings:
   language: es
+  accept_cpml: true  # Coqui Public Model License (non-commercial) accepted by the author, 2026-12-01
 finetune:
   available: true
   entrypoint: recipes/ljspeech

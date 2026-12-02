@@ -1,0 +1,25 @@
+# openvoice-v2 on CPU (fp32). Locked by uv.lock next to this file.
+[project]
+name = "cvt-model-openvoice-v2-cpu"
+version = "0"
+requires-python = "==3.10.*"
+dependencies = [
+    "myshell-openvoice @ git+https://github.com/myshell-ai/OpenVoice@74a1d147b17a8c3092dd5430504bd83ef6c7eb23",
+    "melotts @ git+https://github.com/myshell-ai/MeloTTS@209145371cff8fc3bd60d7be902ea69cbdb7965a",
+    "torch==2.11.0",
+    "torchaudio==2.11.0",
+    "soundfile",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "chatterbox",
+  "gate": "smoke",
+  "status": "ok",
+  "reason": null,
+  "backend_requested": "rocm",
+  "device_actual": "cuda",
+  "silent_cpu_fallback": false,
+  "reference_seconds": 21.85,
+  "load_seconds": 11.91,
+  "generation_seconds": 82.61,
+  "clips": 6,
+  "sample_rate": 24000,
+  "rtf_median": 1.279,
+  "projected_full_run_minutes": 9.2,
+  "peak_vram_mb": 5637.9,
+  "peak_ram_mb": 4654.0,
+  "versions": {
+    "python": "3.11.15",
+    "torch": "2.11.0+rocm7.13.0",
+    "torch_hip": "7.13.99004",
+    "torch_cuda": null
+  },
+  "model_revision": null,
+  "error_excerpt": null,
+  "attempts": [
+    {
+      "backend": "rocm",
+      "stage": "smoke",
+      "reason": null
+    }
+  ]
+}

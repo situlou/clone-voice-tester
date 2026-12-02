@@ -9,8 +9,9 @@ upstream:
   commit: null
 weights:
   hf_id: jpgallegoar/F5-Spanish
-  revision: null
+  revision: 4765c14ffd01075479c2fde8615831acc0adca9a
   available: true
+  files: [model_1250000.safetensors, vocab.txt, transformer_config.yaml]  # skip the 5.4 GB training .pt
 spanish:
   official: false
   evidence_quote: 'SHARED.md: "F5-TTS Base @ es @ jpgallegoar" (Voxpopuli & Crowdsourced & TEDx, 218 hours). Official
@@ -24,7 +25,7 @@ cloning:
   needs_ref_text: false
 windows_supported: null
 known_cuda_only_deps: []
-python: '3.11'
+python: '3.12'
 backends:
 - rocm
 - cpu

@@ -16,3 +16,14 @@ espeak-ng:
     ESPEAK_DATA_PATH: "{dir}"
     PHONEMIZER_ESPEAK_LIBRARY: "{dir}\\libespeak-ng.dll"
     PHONEMIZER_ESPEAK_PATH: "{dir}\\espeak-ng.exe"
+
+# FFmpeg as shared DLLs. torchaudio >= 2.9 reads and writes audio through torchcodec, which loads
+# FFmpeg's DLLs (avcodec-*.dll ...) at run time; a static ffmpeg.exe on PATH is not enough.
+ffmpeg-shared:
+  version: "9.0.2"
+  url: https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-full_build-shared.7z
+  sha256: 4D2060A8B34A940AA47D785142055BB92A63053781E55F2ACE4546EDD519A8F5
+  kind: archive        # unpacked with Windows' built-in tar
+  subdir: ffmpeg-9.0.2-full_build-shared
+  path: bin            # tools/ffmpeg-shared/bin goes first on PATH for model processes
+  check: [bin/ffmpeg.exe, -version]

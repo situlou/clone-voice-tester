@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cvt/run.schema.json",
+  "title": "results/<version>/<id>/{smoke,run}.json: committed, no paths, no audio",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "benchmark_version", "id", "gate", "status", "reason", "attempts"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "benchmark_version": {"type": "string"},
+    "id": {"type": "string"},
+    "gate": {"enum": ["smoke", "run"]},
+    "status": {"enum": ["ok", "failed"]},
+    "reason": {"type": ["string", "null"]},
+    "backend_requested": {"enum": ["rocm", "directml", "cpu"]},
+    "device_actual": {"type": ["string", "null"]},
+    "silent_cpu_fallback": {"type": "boolean"},
+    "reference_seconds": {"type": ["number", "null"]},
+    "load_seconds": {"type": ["number", "null"]},
+    "generation_seconds": {"type": ["number", "null"]},
+    "clips": {"type": "integer"},
+    "sample_rate": {"type": ["integer", "null"]},
+    "rtf_median": {"type": ["number", "null"]},
+    "projected_full_run_minutes": {"type": ["number", "null"]},
+    "peak_vram_mb": {"type": ["number", "null"]},
+    "peak_ram_mb": {"type": ["number", "null"]},
+    "versions": {"type": "object"},
+    "model_revision": {"type": ["string", "null"]},
+    "error_excerpt": {"type": ["string", "null"]},
+    "attempts": {
+      "type": "array",
+      "items": {"type": "object", "required": ["backend", "stage", "reason"],
+                "properties": {"backend": {"type": "string"}, "stage": {"type": "string"},
+                               "reason": {"type": ["string", "null"]}}}
+    }
+  }
+}
