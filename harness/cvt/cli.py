@@ -1,7 +1,7 @@
 """cvt command line.
 
-Available: init, install-tools, doctor, privacy-check, record, desk, setup, smoke, score.
-The other commands in the design (run, rate, reveal, report, variants, ft-smoke,
+Available: init, install-tools, doctor, privacy-check, record, desk, setup, smoke, run, score.
+The other commands in the design (rate, reveal, report, variants, ft-smoke,
 finetune, clean) arrive in later build steps.
 """
 
@@ -183,6 +183,52 @@ def smoke(
         typer.echo("  error (last lines):\n    " + "\n    ".join(run["error_excerpt"].splitlines()[-8:]))
     typer.echo(f"Clips (private): <data>/artifacts/{run['benchmark_version']}/{model.id}/smoke-*/")
     raise typer.Exit(0 if run["status"] == "ok" else 1)
+
+
+@app.command()
+def run(
+    model_ids: Annotated[list[str] | None, typer.Argument(help="Model ids; omit with --all.")] = None,
+    all_models: Annotated[bool, typer.Option(
+        "--all", help="Every model that passed Gate 1 and has no full run.")] = False,
+    force: Annotated[bool, typer.Option("--force", help="Replace an existing full run and its clips.")] = False,
+) -> None:
+    """Gate 2: all sentences x 3 seeds, at most 20 minutes of generation per model."""
+    import json
+
+    from cvt.config import ConfigError, DataPaths, data_dir
+    from cvt.models import ModelError, discover, select
+    from cvt.runner import RunError, full_run
+
+    if bool(model_ids) == all_models:
+        typer.echo("Name models or pass --all (not both).", err=True)
+        raise typer.Exit(2)
+    try:
+        paths = DataPaths(data_dir())
+        if all_models:
+            def passed(m) -> bool:
+                f = _gate_record(m, "smoke")
+                return f.is_file() and json.loads(f.read_text(encoding="utf-8"))["status"] == "ok"
+
+            models = [m for m in discover() if passed(m) and (force or not _gate_record(m, "run").is_file())]
+        else:
+            models = select(discover(include_dummy=True), model_ids)
+    except (ConfigError, ModelError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    failed = False
+    for m in models:
+        typer.echo(f"{m.id}: generating ...")
+        try:
+            r = full_run(m, paths, force=force)
+        except (ConfigError, ModelError, RunError) as e:
+            failed = True
+            typer.echo(f"Error: {e}", err=True)
+            continue
+        failed = failed or r["status"] != "ok"
+        typer.echo(f"{m.id}: {r['status']}" + (f" ({r['reason']})" if r["reason"] else "")
+                   + f", {r.get('clips', 0)} clips, {r.get('generation_seconds')} s of generation, "
+                   f"speed {r.get('rtf_median')}, device {r.get('device_actual')}")
+    raise typer.Exit(1 if failed else 0)
 
 
 @app.command()

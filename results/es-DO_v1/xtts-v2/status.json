@@ -3,7 +3,7 @@
   "benchmark_version": "es-DO_v1",
   "id": "xtts-v2",
   "name": "Coqui XTTS-v2",
-  "stage": "smoke",
+  "stage": "run",
   "status": "ok",
   "reason": null,
   "evidence_quote": "",

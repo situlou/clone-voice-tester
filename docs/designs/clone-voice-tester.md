@@ -1228,6 +1228,12 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
     - fish-speech: `tensorboard==2.20.0`, the version in upstream's own `uv.lock`. Newer tensorboard
       needs protobuf 6, which upstream caps below 6.
   - Re-running `cvt desk` keeps a later-stage status (smoke, run) unless the model is now excluded.
+- **Full run (step 6, 2026-12-02).**
+  - `cvt run` starts on the backend that passed Gate 1 and refuses to replace an existing run without
+    `--force`. A run with missing clips fails with the reason code `INCOMPLETE`.
+  - `uv.lock` hashes in ready markers ignore line endings, which Git may rewrite on checkout.
+  - S26 has 4 words, so one misheard or merged word can bring a clip's Words score to 0. The scorer is
+    unchanged; Words averages include this effect.
 - **Scoring (step 5, 2026-12-02).**
   - The scoring environment (`scoring/`, package `cvt_scoring`) is built in `envs/_scoring` by
     `cvt setup _scoring`, which also downloads every scorer at the revision pinned in

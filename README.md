@@ -14,10 +14,12 @@ one Windows 11 PC with an AMD GPU and scores each model's clone of one real spea
 > consumer microphone. These results describe this setup. They are not a general ranking. No score
 > here separates a Dominican accent from a Cuban one.
 
-**Status:** build steps 1–4 of 10 are done:
+**Status:** build steps 1–6 of 10 are done:
 - project skeleton, privacy guard, `cvt doctor`, test sentences and `cvt record`
 - Gate 0 `cvt desk`
 - Gate 1 `cvt setup` and `cvt smoke`
+- automatic scoring, `cvt score`
+- Gate 2 `cvt run`
 
 Gate 0 read all 21 model cards and sent 7 models to testing. The other 14 are excluded with a reason
 code and a quote from their card.
@@ -28,7 +30,9 @@ Gate 1 ran a short test of those 7 models on an AMD RX 9060 XT (16 GB) under nat
   they would take 191 and 93 minutes, over the 20-minute limit.
 - OpenVoice V2 does not install on Windows.
 
-Each model's status and reason are in `results/es-DO_v1/<id>/`. Voice quality has not been scored yet.
+Each model's status and reason are in `results/es-DO_v1/<id>/`. The 4 passing
+models finished the full run (84 clips each, 3–10 minutes of generation). Their automatic scores are in
+`scores.json` there. Accent and naturalness still need the blind ratings, so there is no Overall score yet.
 
 ## What is measured
 
@@ -89,7 +93,7 @@ uv run --project harness cvt --help      # list available commands
 | `cvt smoke <id>` | Gate 1: 3 sentences with your set-A reference, run twice (warm-up, then measured). Records the device actually used, speed (real-time factor), peak VRAM/RAM, and whether a full run fits in 20 minutes. Tries the next backend on hardware failures. | available |
 | `cvt setup _scoring` | Builds the separate scoring environment (CPU) and downloads the pinned scorers: ECAPA and WavLM speaker encoders, Whisper large-v3, a wav2vec2 phoneme recognizer, UTMOS22, and the 20 floor voices. | available |
 | `cvt score <id>\|--all` | Automatic scores on stored clips. **Timbre** is speaker similarity to your set B, scaled between other speakers (0) and your own recordings (100). **Words** is Whisper's error rate compared with your own reading of the same sentence. Also reported: **accent markers** (the share of your Caribbean sounds the clip reproduces) and **UTMOS**. `--gate smoke` gives a private preview; `--self-check` scores your own set C. | available |
-| `cvt run` | Full test run of a model (Gate 2), with the 20-minute limit. | planned (step 6) |
+| `cvt run <id>\|--all` | Gate 2: all sentences × 3 seeds, with the 20-minute limit. Only for models that passed Gate 1. `--force` replaces an earlier run and its clips. | available |
 | `cvt rate`, `cvt reveal` | Your blind listening ratings in a local web page, then matching ratings to models. | planned (step 7) |
 | `cvt report` | Writes the tables in this README. | planned (step 8) |
 | `cvt variants`, `cvt variant` | Phase 1.5: cheap accent fixes on the best models. | planned (step 9) |

@@ -38,7 +38,8 @@ def env_python(paths: DataPaths) -> Path:
 def _lock_hash() -> str:
     import hashlib
 
-    return hashlib.sha256((SCORING_DIR / "uv.lock").read_bytes()).hexdigest()
+    # Line endings are ignored: Git may rewrite them on checkout.
+    return hashlib.sha256((SCORING_DIR / "uv.lock").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def is_ready(paths: DataPaths) -> bool:

@@ -41,7 +41,10 @@ def lock_hash(model: Model, backend: str) -> str:
     import hashlib
 
     lock = backend_dir(model, backend) / "uv.lock"
-    return hashlib.sha256(lock.read_bytes()).hexdigest() if lock.is_file() else "no-lock"
+    if not lock.is_file():
+        return "no-lock"
+    # Git may rewrite line endings on checkout; that must not look like a changed lock.
+    return hashlib.sha256(lock.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def is_ready(paths: DataPaths, model: Model, backend: str) -> bool:
