@@ -11,6 +11,9 @@ seeds:
 
 smoke_sentences: [S01, S06, S15]  # Gate 1: neutral, dominican, question
 
+# Blind rating: 8 fixed sentences per model, covering every kind except the very short ones.
+rating_sentences: [S03, S06, S08, S12, S15, S19, S22, S24]
+
 reference_seconds: [6, 10, 20]   # Phase 1: each model uses the longest it accepts
 reference_long_seconds: 60       # Phase 1.5 ref-long variant
 

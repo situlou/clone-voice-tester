@@ -14,12 +14,14 @@ one Windows 11 PC with an AMD GPU and scores each model's clone of one real spea
 > consumer microphone. These results describe this setup. They are not a general ranking. No score
 > here separates a Dominican accent from a Cuban one.
 
-**Status:** build steps 1–6 of 10 are done:
+**Status:** build steps 1–8 of 10 are done:
 - project skeleton, privacy guard, `cvt doctor`, test sentences and `cvt record`
 - Gate 0 `cvt desk`
 - Gate 1 `cvt setup` and `cvt smoke`
 - automatic scoring, `cvt score`
 - Gate 2 `cvt run`
+- blind ratings, `cvt rate` and `cvt reveal`
+- result tables, `cvt report`
 
 Gate 0 read all 21 model cards and sent 7 models to testing. The other 14 are excluded with a reason
 code and a quote from their card.
@@ -32,7 +34,8 @@ Gate 1 ran a short test of those 7 models on an AMD RX 9060 XT (16 GB) under nat
 
 Each model's status and reason are in `results/es-DO_v1/<id>/`. The 4 passing
 models finished the full run (84 clips each, 3–10 minutes of generation). Their automatic scores are in
-`scores.json` there. Accent and naturalness still need the blind ratings, so there is no Overall score yet.
+`scores.json` there. The blind ratings
+of accent and naturalness are in `ratings.json`.
 
 ## What is measured
 
@@ -52,19 +55,47 @@ for the full method.
 ## Results
 
 <!-- cvt:results:start -->
-_No results yet._
+| Rank | Model | Status | Overall ↑ | Timbre ↑ | Words ↑ | Accent ↑ | Natural ↑ | Backend | Speed (RTF ↓) | Peak VRAM | Licence | Fine-tuned |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Qwen3-TTS 12Hz 1.7B Base | ok | 82.6 | 88.7 | 97.7 | 59.4 | 84.4 | rocm | 1.24 | 7.9 GB | Apache-2.0 | no |
+| 2 | VoxCPM2 (OpenBMB) | ok | 80.2 | 92.0 | 97.6 | 56.2 | 75.0 | rocm | 0.81 | 9.3 GB | Apache-2.0 | no |
+| 3 | Chatterbox Multilingual (Resemble AI) | ok | 59.7 | 90.0 | 95.5 | 9.4 | 43.8 | rocm | 1.32 | 6.2 GB | MIT | no |
+| 4 | Coqui XTTS-v2 | ok | 47.4 | 79.1 | 98.1 | 0.0 | 12.5 | rocm | 0.42 | 4.4 GB | Coqui Public Model License (weights); MPL-2.0 (code) | no |
 <!-- cvt:results:end -->
 
 ### Excluded models
 
 <!-- cvt:excluded:start -->
-_No models checked yet._
+| Model | Stage | Reason | Evidence | Date |
+| --- | --- | --- | --- | --- |
+| Bark (Suno) | desk | `NO_ZERO_SHOT_CLONING` | Bark does not currently support custom voice cloning. | 2026-12-01 |
+| Breeze TTS 2 | desk | `NOT_SPANISH` | Generates natural English and Chinese speech with a single model. | 2026-12-01 |
+| CosyVoice2-0.5B (FunAudioLLM) | desk | `NOT_SPANISH` | The only list naming Spanish ("Covers 9 common languages (... Spanish ...)") describes Fun-CosyVoice 3.0, not CosyVoice2. | 2026-12-01 |
+| Dia 1.6B (Nari Labs) | desk | `NOT_SPANISH` | The model only supports English generation at the moment. | 2026-12-01 |
+| F5-TTS with Spanish weights (jpgallegoar/F5-Spanish) | smoke | `TIMEBOX_EXCEEDED:projected` | backend cpu, device cpu | 2026-12-02 |
+| Fish Audio S2 Pro (fish-speech) | smoke | `TIMEBOX_EXCEEDED:projected` | backend cpu, device cpu | 2026-12-02 |
+| GLM-TTS (Zhipu AI) | desk | `NOT_SPANISH` | Bilingual Support: Optimized for Chinese and English mixed text. | 2026-12-01 |
+| IndexTTS-2 (bilibili) | desk | `NOT_SPANISH` | The IndexTTS-2 card tags only English and Chinese. The README says IndexTTS-2.5 "supports Chinese, English, Japanese, Spanish and Arabic". | 2026-12-01 |
+| NVIDIA Magpie TTS Multilingual 357M | desk | `NO_ZERO_SHOT_CLONING` | This release also removed zero-shot voice-cloning capability for security reasons. | 2026-12-01 |
+| MetaVoice-1B v0.1 | desk | `NOT_SPANISH` | Emotional speech rhythm and tone in English. | 2026-12-01 |
+| OpenVoice V2 (MyShell) | smoke | `INSTALL_FAILED` | backend None, device None | 2026-12-02 |
+| Orpheus 3B Spanish/Italian research release (Canopy Labs) | desk | `CUDA_ONLY_DEP:vllm` | pip install orpheus-speech # uses vllm under the hood for fast inference | 2026-12-01 |
+| Step-Audio-EditX (StepFun) | desk | `NOT_SPANISH` | Excellent zero-shot TTS cloning for Mandarin, English, Sichuanese, and Cantonese. (Spanish appears only in the "Feature Support Plan".) | 2026-12-01 |
+| StyleTTS 2 (LibriTTS checkpoint) | desk | `NOT_SPANISH` | You can train on any language you want, but you will need to use a pre-trained PL-BERT model for that language. | 2026-12-01 |
+| VibeVoice 1.5B (Microsoft) | desk | `NOT_SPANISH` | the model is trained only on English and Chinese data | 2026-12-01 |
+| Voxtral TTS (Voxtral-4B-TTS-2603) | desk | `NO_ZERO_SHOT_CLONING` | Open weights ship "20 preset voices"; the card says "For voice customization, visit our AI Studio" (hosted). | 2026-12-01 |
+| Zonos v0.1 transformer (Zyphra) | desk | `NOT_SPANISH` | Multilingual support: Zonos-v0.1 supports English, Japanese, Chinese, French, and German | 2026-12-01 |
 <!-- cvt:excluded:end -->
 
 ### Test system
 
 <!-- cvt:system:start -->
-_Run `cvt doctor` to fill this in._
+| Item | Value |
+| --- | --- |
+| Windows | 11 (10.0.26300) |
+| CPU | AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD |
+| GPU | AMD Radeon RX 9060 XT, 15.9 GB, driver 32.0.32029.2010 |
+| Checked | 2026-12-01 |
 <!-- cvt:system:end -->
 
 ## The `cvt` tool
@@ -94,8 +125,9 @@ uv run --project harness cvt --help      # list available commands
 | `cvt setup _scoring` | Builds the separate scoring environment (CPU) and downloads the pinned scorers: ECAPA and WavLM speaker encoders, Whisper large-v3, a wav2vec2 phoneme recognizer, UTMOS22, and the 20 floor voices. | available |
 | `cvt score <id>\|--all` | Automatic scores on stored clips. **Timbre** is speaker similarity to your set B, scaled between other speakers (0) and your own recordings (100). **Words** is Whisper's error rate compared with your own reading of the same sentence. Also reported: **accent markers** (the share of your Caribbean sounds the clip reproduces) and **UTMOS**. `--gate smoke` gives a private preview; `--self-check` scores your own set C. | available |
 | `cvt run <id>\|--all` | Gate 2: all sentences × 3 seeds, with the 20-minute limit. Only for models that passed Gate 1. `--force` replaces an earlier run and its clips. | available |
-| `cvt rate`, `cvt reveal` | Your blind listening ratings in a local web page, then matching ratings to models. | planned (step 7) |
-| `cvt report` | Writes the tables in this README. | planned (step 8) |
+| `cvt rate --dimension accent\|natural` | Your blind listening ratings in a local web page (Spanish). One session per dimension; an unfinished session resumes. | available |
+| `cvt reveal` | Matches finished sessions to models and writes averages to `results/`. Run it after rating **both** dimensions. | available |
+| `cvt report` | Writes the tables in this README and [docs/RESULTS.md](docs/RESULTS.md). | available |
 | `cvt variants`, `cvt variant` | Phase 1.5: cheap accent fixes on the best models. | planned (step 9) |
 | `cvt ft-smoke`, `cvt finetune` | Phase 2: fine-tuning on your voice. | planned (step 10) |
 | `cvt clean` | Deletes an excluded model's environment and weights. | planned |

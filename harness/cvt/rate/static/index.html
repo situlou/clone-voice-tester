@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calificar voces</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 18px/1.5 system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  audio, progress { width: 100%; }
+  button { display: block; width: 100%; margin: .5rem 0; padding: .8rem 1rem; font: inherit; text-align: left;
+           border: 1px solid #8888; border-radius: 8px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  #broken { margin-top: 1.5rem; }
+  #warn, #error { padding: .8rem; border: 2px solid #d80; border-radius: 8px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1 id="title"></h1>
+<p id="count"></p>
+<progress id="bar" value="0" max="1"></progress>
+<p id="warn" hidden>Llevas más de 30 minutos. Descansa: tus notas ya están guardadas y puedes seguir después.</p>
+<p id="error" hidden></p>
+<main id="main">
+  <p><audio id="audio" controls></audio></p>
+  <div id="scale"></div>
+  <button id="broken">Clip dañado / no puedo calificarlo</button>
+  <p>Teclas: 1 a 5 para calificar, espacio para repetir el clip.</p>
+</main>
+<p id="end" hidden>¡Listo! Calificaste todos los clips. Puedes cerrar esta página y pulsar Ctrl+C en la terminal.</p>
+<script src="/rate.js"></script>
+</body>
+</html>

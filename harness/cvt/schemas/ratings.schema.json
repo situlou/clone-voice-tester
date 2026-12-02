@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cvt/ratings.schema.json",
+  "title": "results/<version>/<id>/ratings.json: averages only",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "benchmark_version", "id", "rater_id", "dimensions"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "benchmark_version": {"type": "string"},
+    "id": {"type": "string"},
+    "rater_id": {"type": "string"},
+    "dimensions": {
+      "type": "object",
+      "propertyNames": {"enum": ["accent", "natural"]},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["mean", "sd", "n", "broken_rate", "score"],
+        "properties": {
+          "mean": {"type": ["number", "null"], "minimum": 1, "maximum": 5},
+          "sd": {"type": ["number", "null"]},
+          "n": {"type": "integer"},
+          "broken_rate": {"type": ["number", "null"]},
+          "score": {"type": ["number", "null"], "minimum": 0, "maximum": 100}
+        }
+      }
+    }
+  }
+}

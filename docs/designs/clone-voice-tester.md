@@ -1228,6 +1228,11 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
     - fish-speech: `tensorboard==2.20.0`, the version in upstream's own `uv.lock`. Newer tensorboard
       needs protobuf 6, which upstream caps below 6.
   - Re-running `cvt desk` keeps a later-stage status (smoke, run) unless the model is now excluded.
+- **Blind rating (step 7, 2026-12-02).**
+  - The 8 rated sentences are fixed in `eval/benchmark.yaml` (`rating_sentences`); the very short ones are
+    left out. Session clips are copied under random ids, so a later run cannot change a session.
+  - The low anchor is filtered in the harness with NumPy instead of in the scoring environment.
+  - Repeats count only for the consistency check. Unfinished sessions stay blind.
 - **Full run (step 6, 2026-12-02).**
   - `cvt run` starts on the backend that passed Gate 1 and refuses to replace an existing run without
     `--force`. A run with missing clips fails with the reason code `INCOMPLETE`.

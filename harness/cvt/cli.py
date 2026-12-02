@@ -1,7 +1,7 @@
 """cvt command line.
 
-Available: init, install-tools, doctor, privacy-check, record, desk, setup, smoke, run, score.
-The other commands in the design (rate, reveal, report, variants, ft-smoke,
+Available: init, install-tools, doctor, privacy-check, record, desk, setup, smoke, run, score, rate, reveal, report.
+The other commands in the design (variants, ft-smoke,
 finetune, clean) arrive in later build steps.
 """
 
@@ -267,6 +267,63 @@ def score(
                    f"{markers:>8} {ut['model']['mean']:>6.2f} {ut['real']['mean']:>6.2f}")
     if gate == "smoke":
         typer.echo("(smoke preview: not written to results/)")
+
+
+@app.command()
+def rate(
+    dimension: Annotated[str, typer.Option("--dimension", help="accent or natural (separate sessions).")],
+    no_browser: Annotated[bool, typer.Option("--no-browser", help="Only print the page address.")] = False,
+) -> None:
+    """Rate the clips blind in a local web page. An unfinished session resumes."""
+    from cvt.config import ConfigError, DataPaths, data_dir, load_benchmark
+    from cvt.rate.server import serve
+    from cvt.rate.session import RateError, open_session
+
+    try:
+        paths = DataPaths(data_dir())
+        session, resumed = open_session(paths, dimension, load_benchmark())
+    except (ConfigError, RateError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"{'Resuming' if resumed else 'New'} session {session}")
+    serve(paths, session, open_browser=not no_browser)
+
+
+@app.command()
+def reveal() -> None:
+    """Match your finished blind ratings to the models (writes averages to results/)."""
+    from cvt.config import ConfigError, DataPaths, data_dir, load_benchmark
+    from cvt.rate.session import RateError
+    from cvt.reveal import reveal as do_reveal
+
+    try:
+        out = do_reveal(DataPaths(data_dir()), load_benchmark()["benchmark_version"])
+    except (ConfigError, RateError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    for mid, dims in out["models"].items():
+        typer.echo(f"{mid:<14} " + "  ".join(f"{d}: {v['score']} (n={v['n']})" for d, v in dims.items()))
+    for d, c in out["checks"]["dimensions"].items():
+        typer.echo(f"check {d}: your real voice {c['hidden_reference']['score']}, low anchor {c['low_anchor']['score']}, "
+                   f"repeat difference {c['repeat_mean_abs_diff']} ({c['repeat_pairs']} pairs)")
+    if out["unfinished"]:
+        typer.echo(f"{out['unfinished']} unfinished session(s) not included.")
+
+
+@app.command()
+def report() -> None:
+    """Write the README tables and docs/RESULTS.md from the result files."""
+    from cvt.config import load_benchmark
+    from cvt.models import ModelError, discover
+    from cvt.report import ReportError
+    from cvt.report import report as do_report
+
+    try:
+        for path in do_report(load_benchmark()["benchmark_version"], discover()):
+            typer.echo(f"Written: {path.name}")
+    except (ModelError, ReportError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
 
 
 def _gate_record(model, gate: str) -> Path:
