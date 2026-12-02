@@ -131,6 +131,19 @@ def setup(
     from cvt.runner import RunError
     from cvt.runner import setup as do_setup
 
+    if model_id == "_scoring":
+        from cvt.config import DataPaths, data_dir
+        from cvt.scoring import ScoreError
+        from cvt.scoring import setup as setup_scoring
+
+        try:
+            typer.echo("Setting up the scoring environment and downloading the scorers (about 5 GB) ...")
+            setup_scoring(DataPaths(data_dir()))
+            typer.echo("  ok: scoring environment ready")
+        except (ConfigError, ScoreError) as e:
+            typer.echo(f"Error: {e}", err=True)
+            raise typer.Exit(1) from None
+        return
     try:
         model, paths = _model_and_paths(model_id)
         for b in [backend] if backend else model.spec["backends"]:
@@ -170,6 +183,50 @@ def smoke(
         typer.echo("  error (last lines):\n    " + "\n    ".join(run["error_excerpt"].splitlines()[-8:]))
     typer.echo(f"Clips (private): <data>/artifacts/{run['benchmark_version']}/{model.id}/smoke-*/")
     raise typer.Exit(0 if run["status"] == "ok" else 1)
+
+
+@app.command()
+def score(
+    model_ids: Annotated[list[str] | None, typer.Argument(help="Model ids; omit with --all.")] = None,
+    all_models: Annotated[bool, typer.Option("--all", help="Every model whose clips exist.")] = False,
+    gate: Annotated[str, typer.Option("--gate", help="run (published) or smoke (preview, private).")] = "run",
+    self_check: Annotated[bool, typer.Option("--self-check", help="Also score your own set C (the ceiling).")] = False,
+) -> None:
+    """Score stored clips: timbre, words, accent markers, UTMOS (separate scoring environment)."""
+    from cvt.config import ConfigError, DataPaths, data_dir
+    from cvt.models import ModelError, discover, select
+    from cvt.scoring import ScoreError
+    from cvt.scoring import score as do_score
+
+    if gate not in ("run", "smoke"):
+        typer.echo("--gate must be run or smoke", err=True)
+        raise typer.Exit(2)
+    try:
+        found = discover()
+        models = found if all_models else select(found, model_ids or [])
+        if not models and not self_check:
+            typer.echo("Name models or pass --all.", err=True)
+            raise typer.Exit(2)
+        if all_models:
+            models = [m for m in models if _gate_record(m, gate).is_file()]
+        results = do_score(models, DataPaths(data_dir()), gate=gate, self_check=self_check)
+    except (ConfigError, ModelError, ScoreError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"\n{'model':<14} {'clips':>5} {'timbre':>7} {'words':>6} {'markers':>8} {'UTMOS':>6} {'(real)':>6}")
+    for s in results:
+        k, mk, ut = s["kpi"], s["accent_markers"], s["naturalness_utmos"]
+        markers = f"{mk['match']['mean']:.0f}" if mk["status"] == "ok" and mk["match"]["mean"] is not None else "off"
+        typer.echo(f"{s['id']:<14} {s['clips']:>5} {k['timbre']['mean']:>7.1f} {k['words']['mean']:>6.1f} "
+                   f"{markers:>8} {ut['model']['mean']:>6.2f} {ut['real']['mean']:>6.2f}")
+    if gate == "smoke":
+        typer.echo("(smoke preview: not written to results/)")
+
+
+def _gate_record(model, gate: str) -> Path:
+    from cvt.config import RESULTS_DIR, load_benchmark
+
+    return RESULTS_DIR / load_benchmark()["benchmark_version"] / model.id / f"{gate}.json"
 
 
 @app.command()

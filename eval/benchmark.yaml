@@ -22,6 +22,33 @@ limits_minutes:
   ft_smoke: 120
   finetune: 1440
 
+# Scoring (design item 7). Package versions are locked in scoring/uv.lock; scorer weights are pinned here.
+scoring:
+  normalize: {version: norm-1, lufs: -23, trim_db: -40, trim_pad_ms: 100}
+  text_norm_version: text-1
+  timbre:
+    ecapa: {hf_id: speechbrain/spkrec-ecapa-voxceleb, revision: 0f99f2d0ebe89ac095bcc5903c4dd8f72b367286}
+    wavlm: {hf_id: microsoft/wavlm-base-plus-sv, revision: feb593a6c23c1cc3d9510425c29b0a14d2b07b1e}
+    # Floor voices: Multilingual LibriSpeech, Spanish test split (CC-BY-4.0): exactly 20 speakers.
+    # Mozilla Common Voice, the design's first choice, left Hugging Face and needs an account.
+    floor:
+      hf_dataset: facebook/multilingual_librispeech
+      revision: 2e83e61823b4c47dcbcb1980bb88601274127609
+      file: spanish/test-00000-of-00001.parquet
+      utterances: eval/anchors/timbre_floor.tsv
+  words:
+    whisper: {hf_id: Systran/faster-whisper-large-v3, revision: edaa852ec7e145841d8ffdb056a99866b5f0a478}
+    compute_type: int8
+    beam_size: 5
+    max_worse: 0.5      # score 0 when the clip's WER is 50 points worse than the author's own twin
+  accent_markers:
+    recognizer: {hf_id: facebook/wav2vec2-xlsr-53-espeak-cv-ft, revision: 2c733782da5604684829819a5eb744c193fe9398}
+    espeak_voice: es    # expected (Castilian) phonemes; markers compare the clip with its real twin
+    min_self_detection: 0.6
+  naturalness:
+    # torch.hub pinned to the v1.2.0 commit (a tag can move; a commit cannot)
+    utmos: {repo: "tarepan/SpeechMOS:ed25eacbfa42b99156c36ebec67a733b5dbb9b79", tag: v1.2.0, entry: utmos22_strong}
+
 # PyTorch build settings per backend, passed to every model on that backend (not model code).
 backend_env:
   rocm:
