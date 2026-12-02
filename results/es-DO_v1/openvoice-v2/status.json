@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "openvoice-v2",
+  "name": "OpenVoice V2 (MyShell)",
+  "stage": "desk",
+  "status": "candidate",
+  "reason": null,
+  "evidence_quote": "English, Spanish, French, Chinese, Japanese and Korean are natively supported in OpenVoice V2.",
+  "card_url": "https://huggingface.co/myshell-ai/OpenVoiceV2",
+  "checked": "2026-12-01",
+  "notes": "Uses a MeloTTS Spanish base speaker plus a tone-colour converter. The Windows guide is community-contributed only."
+}

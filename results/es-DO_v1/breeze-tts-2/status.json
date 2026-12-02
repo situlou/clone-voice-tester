@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "breeze-tts-2",
+  "name": "Breeze TTS 2",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "Generates natural English and Chinese speech with a single model.",
+  "card_url": "https://huggingface.co/BreezeBlue/Breeze-TTS-2",
+  "checked": "2026-12-01",
+  "notes": "Card lists \"Linux and Python 3.10 or newer\" and \"A CUDA-capable NVIDIA GPU\"."
+}

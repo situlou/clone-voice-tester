@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "voxtral-tts",
+  "name": "Voxtral TTS (Voxtral-4B-TTS-2603)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NO_ZERO_SHOT_CLONING",
+  "evidence_quote": "Open weights ship \"20 preset voices\"; the card says \"For voice customization, visit our AI Studio\" (hosted).",
+  "card_url": "https://huggingface.co/mistralai/Voxtral-4B-TTS-2603",
+  "checked": "2026-12-01",
+  "notes": "Mistral lists this checkpoint as deprecated (2026-10-31) in favour of Voxtral TTS 3."
+}

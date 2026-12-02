@@ -1,0 +1,36 @@
+# Template for a new model. Copy this folder to models/<id>/ (kebab-case id, never renamed),
+# fill every field from the model card, then run: uv run --project harness cvt desk <id>
+# Schema: harness/cvt/schemas/model.schema.json
+schema_version: 1
+id: _template                       # must equal the folder name
+name: Example TTS 1.0               # name and exact release
+licence: Apache-2.0                 # weights licence (and code licence if different)
+upstream:
+  repo: https://github.com/example/example-tts
+  commit: null                      # pinned by `cvt setup` (Gate 1)
+weights:
+  hf_id: example/example-tts        # the checkpoint actually used
+  revision: null                    # pinned by `cvt setup`
+  available: true                   # false -> WEIGHTS_UNAVAILABLE
+  gated: false                      # true if Hugging Face asks you to accept terms
+spanish:
+  official: true                    # false -> NOT_SPANISH (unless community_weights_of is set)
+  evidence_quote: 'Copy the exact language line from the card here.'
+  card_url: https://huggingface.co/example/example-tts
+  checked: 2026-01-01               # the day you read the card
+cloning:
+  zero_shot: true                   # false -> NO_ZERO_SHOT_CLONING
+  evidence_quote: 'Copy the card line about cloning from a reference clip.'
+  max_ref_seconds: null             # longest reference the card recommends (null = not stated)
+  needs_ref_text: null              # true if the reference transcript is required
+windows_supported: null             # false only if the card says Windows is unsupported -> NO_WINDOWS
+known_cuda_only_deps:               # required: true -> CUDA_ONLY_DEP:<pkg>
+  - {pkg: flash-attn, required: false, note: 'Quote the card line.'}
+python: "3.12"                      # AMD's ROCm wheels for Windows are built for 3.12
+backends: [rocm, cpu]               # tried in this order; directml only for upstream ONNX files
+settings: {}                        # inference settings the model already exposes
+finetune:
+  available: false                  # upstream training code exists
+  entrypoint: null
+community_weights_of: null          # e.g. SWivid/F5-TTS when using a community checkpoint of it
+notes: 'Anything the next person should know.'

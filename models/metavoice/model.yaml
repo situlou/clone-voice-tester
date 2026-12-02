@@ -1,0 +1,33 @@
+# Gate 0 record for MetaVoice-1B v0.1. Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: metavoice
+name: MetaVoice-1B v0.1
+licence: Apache-2.0
+upstream:
+  repo: https://github.com/metavoiceio/metavoice-src
+  commit: null
+weights:
+  hf_id: metavoiceio/metavoice-1B-v0.1
+  revision: null
+  available: true
+spanish:
+  official: false
+  evidence_quote: Emotional speech rhythm and tone in English.
+  card_url: https://huggingface.co/metavoiceio/metavoice-1B-v0.1
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: Zero-shot cloning for American & British voices, with 30s reference audio.
+  max_ref_seconds: 30
+  needs_ref_text: null
+windows_supported: null
+known_cuda_only_deps: []
+python: '3.11'
+backends:
+- rocm
+settings: {}
+finetune:
+  available: true
+  entrypoint: poetry run finetune
+community_weights_of: null

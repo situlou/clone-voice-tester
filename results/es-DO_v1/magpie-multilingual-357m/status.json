@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "magpie-multilingual-357m",
+  "name": "NVIDIA Magpie TTS Multilingual 357M",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NO_ZERO_SHOT_CLONING",
+  "evidence_quote": "This release also removed zero-shot voice-cloning capability for security reasons.",
+  "card_url": "https://huggingface.co/nvidia/magpie_tts_multilingual_357m",
+  "checked": "2026-12-01",
+  "notes": "Five fixed voices only (Aria, Jason, John, Leo, Sofia)."
+}

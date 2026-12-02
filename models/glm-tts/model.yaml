@@ -1,0 +1,34 @@
+# Gate 0 record for GLM-TTS (Zhipu AI). Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: glm-tts
+name: GLM-TTS (Zhipu AI)
+licence: MIT on Hugging Face / Apache-2.0 on GitHub (conflict, unresolved)
+upstream:
+  repo: https://github.com/zai-org/GLM-TTS
+  commit: null
+weights:
+  hf_id: zai-org/GLM-TTS
+  revision: null
+  available: true
+spanish:
+  official: false
+  evidence_quote: 'Bilingual Support: Optimized for Chinese and English mixed text.'
+  card_url: https://huggingface.co/zai-org/GLM-TTS
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: Clone any speaker's voice with just 3-10 seconds of prompt audio.
+  max_ref_seconds: 10
+  needs_ref_text: null
+windows_supported: null
+known_cuda_only_deps: []
+python: '3.12'
+backends:
+- rocm
+- cpu
+settings: {}
+finetune:
+  available: true
+  entrypoint: grpo/train_ds_grpo.py
+community_weights_of: null

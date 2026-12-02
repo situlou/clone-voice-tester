@@ -1,0 +1,42 @@
+# Gate 0 record for Orpheus 3B Spanish/Italian research release (Canopy Labs). Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: orpheus
+name: Orpheus 3B Spanish/Italian research release (Canopy Labs)
+licence: Apache-2.0
+upstream:
+  repo: https://github.com/canopyai/Orpheus-TTS
+  commit: null
+weights:
+  hf_id: canopylabs/3b-es_it-ft-research_release
+  revision: null
+  available: true
+  gated: true
+spanish:
+  official: true
+  evidence_quote: Canopy Labs "Beta Release of multilingual models." includes canopylabs/3b-es_it-ft-research_release.
+  card_url: https://huggingface.co/collections/canopylabs/orpheus-multilingual-research-release-67f5894cd16794db163786ba
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: 'Zero-Shot Voice Cloning: Clone voices without prior fine-tuning (README caveat: the model was
+    not explicitly trained for it).'
+  max_ref_seconds: null
+  needs_ref_text: true
+windows_supported: null
+known_cuda_only_deps:
+- pkg: vllm
+  required: true
+  note: 'pip install orpheus-speech # uses vllm under the hood for fast inference'
+- pkg: flash-attn
+  required: false
+  note: Only in the fine-tuning install line.
+python: '3.12'
+backends:
+- rocm
+settings: {}
+finetune:
+  available: true
+  entrypoint: finetune/train.py
+community_weights_of: null
+notes: The base orpheus-3b-0.1-ft is English only; the es_it research release is the Spanish option.
