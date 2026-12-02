@@ -1,0 +1,37 @@
+# Gate 0 record for Fish Audio S2 Pro (fish-speech). Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: fish-speech
+name: Fish Audio S2 Pro (fish-speech)
+licence: Fish Audio Research License (weights, non-commercial); Fish Audio Community License (code)
+upstream:
+  repo: https://github.com/fishaudio/fish-speech
+  commit: null
+weights:
+  hf_id: fishaudio/s2-pro
+  revision: 1de9996b6be38b745688de084d87a5633f714e4e
+  available: true
+spanish:
+  official: true
+  evidence_quote: 'S2 Pro supports 80+ languages. Tier 2: Korean (ko), Spanish (es), Portuguese (pt), Arabic (ar),
+    ...'
+  card_url: https://huggingface.co/fishaudio/s2-pro
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: 'Rapid voice cloning: 10–30 seconds of reference audio is enough to reproduce a timbre.'
+  max_ref_seconds: 30
+  needs_ref_text: null
+windows_supported: null
+known_cuda_only_deps: []
+python: '3.12'
+backends:
+- rocm
+- cpu
+settings: {}
+finetune:
+  available: true
+  entrypoint: null
+community_weights_of: null
+notes: Release pinned to S2 Pro. The README now calls it the previous-generation flagship (Fish Audio Drama 3 is
+  newer). Python version not stated; 3.12 is confirmed at setup.

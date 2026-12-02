@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "dia",
+  "name": "Dia 1.6B (Nari Labs)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "NOT_SPANISH",
+  "evidence_quote": "The model only supports English generation at the moment.",
+  "card_url": "https://huggingface.co/nari-labs/Dia-1.6B",
+  "checked": "2026-12-01"
+}

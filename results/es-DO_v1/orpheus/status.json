@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "orpheus",
+  "name": "Orpheus 3B Spanish/Italian research release (Canopy Labs)",
+  "stage": "desk",
+  "status": "excluded",
+  "reason": "CUDA_ONLY_DEP:vllm",
+  "evidence_quote": "pip install orpheus-speech # uses vllm under the hood for fast inference",
+  "card_url": "https://huggingface.co/collections/canopylabs/orpheus-multilingual-research-release-67f5894cd16794db163786ba",
+  "checked": "2026-12-01",
+  "notes": "The base orpheus-3b-0.1-ft is English only; the es_it research release is the Spanish option."
+}

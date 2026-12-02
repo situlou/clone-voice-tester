@@ -1,0 +1,38 @@
+# Gate 0 record for Chatterbox Multilingual (Resemble AI). Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: chatterbox
+name: Chatterbox Multilingual (Resemble AI)
+licence: MIT
+upstream:
+  repo: https://github.com/resemble-ai/chatterbox
+  commit: null
+weights:
+  hf_id: ResembleAI/chatterbox
+  revision: 5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18
+  available: true
+spanish:
+  official: true
+  evidence_quote: 'The general-purpose Chatterbox Multilingual model supports the following languages: ... Spanish
+    (es) ...'
+  card_url: https://github.com/resemble-ai/chatterbox
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: 'Voice cloning from a reference clip via audio_prompt_path (example: "your_10s_ref_clip.wav").'
+  max_ref_seconds: null
+  needs_ref_text: false
+windows_supported: null
+known_cuda_only_deps: []
+python: '3.11'
+backends:
+- rocm
+- cpu
+settings:
+  language_id: es
+finetune:
+  available: false
+  entrypoint: null
+community_weights_of: null
+notes: 'README: "As of August 2026, Chatterbox is retired research and is no longer maintained." Single Language
+  Pack checkpoints es-mx and es-es exist; the multilingual base is tested first.'

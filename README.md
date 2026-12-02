@@ -14,8 +14,21 @@ one Windows 11 PC with an AMD GPU and scores each model's clone of one real spea
 > consumer microphone. These results describe this setup. They are not a general ranking. No score
 > here separates a Dominican accent from a Cuban one.
 
-**Status:** build steps 1–2 of 10 done (project skeleton, privacy guard, `cvt doctor`, test sentences,
-`cvt record`). No models have been tested yet.
+**Status:** build steps 1–4 of 10 are done:
+- project skeleton, privacy guard, `cvt doctor`, test sentences and `cvt record`
+- Gate 0 `cvt desk`
+- Gate 1 `cvt setup` and `cvt smoke`
+
+Gate 0 read all 21 model cards and sent 7 models to testing. The other 14 are excluded with a reason
+code and a quote from their card.
+
+Gate 1 ran a short test of those 7 models on an AMD RX 9060 XT (16 GB) under native Windows.
+**4 models pass on the GPU:** XTTS-v2, VoxCPM2, Qwen3-TTS and Chatterbox. The other 3 are out:
+- F5-TTS and Fish Audio S2 Pro need `torch.distributed`, which AMD's Windows PyTorch lacks. On the CPU
+  they would take 191 and 93 minutes, over the 20-minute limit.
+- OpenVoice V2 does not install on Windows.
+
+Each model's status and reason are in `results/es-DO_v1/<id>/`. Voice quality has not been scored yet.
 
 ## What is measured
 
@@ -71,8 +84,9 @@ uv run --project harness cvt --help      # list available commands
 | `cvt doctor` | Checks the PC: GPU, installed tools, the `CVT_DATA_DIR` folder, and the privacy hook (which it turns on). `--probe-backends` also tests whether PyTorch can use the GPU (ROCm), the CPU, or DirectML. | available |
 | `cvt privacy-check` | Blocks audio, model weights, archives, files over 1 MB, and your Windows home path or username. Git runs it on every commit. | available |
 | `cvt record` | Guided recording of your voice, set by set (`--set A`, `--status`, `--list-devices`). See [docs/RECORDING.md](docs/RECORDING.md). | available (sets A–D; E comes before Phase 2) |
-| `cvt desk` | Gate 0: checks each model's card for Spanish support and blockers. | planned (step 3) |
-| `cvt setup`, `cvt smoke` | Build a model's environment, then a 3-sentence test run (Gate 1). | planned (step 4) |
+| `cvt desk [id...]` | Gate 0: reads each `models/<id>/model.yaml` (filled from the model card) and marks the model `candidate` or `excluded` with a reason code such as `NOT_SPANISH`. Writes `results/<version>/<id>/status.json`. | available |
+| `cvt setup <id>` | Builds the model's locked environment (`--backend rocm\|cpu`) and downloads its weights into the data folder. | available |
+| `cvt smoke <id>` | Gate 1: 3 sentences with your set-A reference, run twice (warm-up, then measured). Records the device actually used, speed (real-time factor), peak VRAM/RAM, and whether a full run fits in 20 minutes. Tries the next backend on hardware failures. | available |
 | `cvt score` | Automatic scores: timbre, words, accent markers, naturalness. | planned (step 5) |
 | `cvt run` | Full test run of a model (Gate 2), with the 20-minute limit. | planned (step 6) |
 | `cvt rate`, `cvt reveal` | Your blind listening ratings in a local web page, then matching ratings to models. | planned (step 7) |

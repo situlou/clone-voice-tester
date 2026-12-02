@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "fish-speech",
+  "name": "Fish Audio S2 Pro (fish-speech)",
+  "stage": "smoke",
+  "status": "failed",
+  "reason": "TIMEBOX_EXCEEDED:projected",
+  "evidence_quote": "",
+  "card_url": "https://huggingface.co/fishaudio/s2-pro",
+  "checked": "2026-12-02",
+  "notes": "backend cpu, device cpu"
+}

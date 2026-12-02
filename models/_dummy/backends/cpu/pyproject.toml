@@ -1,0 +1,9 @@
+[project]
+name = "cvt-model-dummy-cpu"
+version = "0"
+requires-python = "==3.12.*"
+dependencies = []
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]

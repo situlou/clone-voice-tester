@@ -1,0 +1,26 @@
+# chatterbox on CPU (fp32). Locked by uv.lock next to this file.
+[project]
+name = "cvt-model-chatterbox-cpu"
+version = "0"
+requires-python = "==3.11.*"
+dependencies = [
+    "chatterbox-tts @ git+https://github.com/resemble-ai/chatterbox@ab55923c27757c90cfcc407baa57dc25a7d25217",
+    "torch==2.11.0",
+    "torchaudio==2.11.0",
+    "soundfile",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]
+# chatterbox-tts pins an exact torch; the override keeps the backend's PyTorch build.
+override-dependencies = ["torch==2.11.0", "torchaudio==2.11.0"]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

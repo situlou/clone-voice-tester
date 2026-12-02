@@ -6,7 +6,10 @@ benchmark_version: es-DO_v1
 
 seeds:
   full: [0, 1, 2]   # Gate 2
-  smoke: [0]        # Gate 1 and rating
+  smoke: [0, 1]     # Gate 1: pass 1 (seed 0) warms GPU kernels; speed is measured on pass 2
+  rating: [0]       # clips used for blind rating
+
+smoke_sentences: [S01, S06, S15]  # Gate 1: neutral, dominican, question
 
 reference_seconds: [6, 10, 20]   # Phase 1: each model uses the longest it accepts
 reference_long_seconds: 60       # Phase 1.5 ref-long variant
@@ -19,12 +22,24 @@ limits_minutes:
   ft_smoke: 120
   finetune: 1440
 
+# PyTorch build settings per backend, passed to every model on that backend (not model code).
+backend_env:
+  rocm:
+    # ROCm's fused attention on RDNA4 is off by default ("experimental"); without it attention uses
+    # the slower math path. Measured on VoxCPM2 (RX 9060 XT, warm kernel cache): RTF 1.25 -> 0.95.
+    TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL: "1"
+    # By default MIOpen tunes and compiles convolution kernels for every new input size (20-40 s each).
+    # TTS audio decoders see a new size with every sentence length, so a cold run was ~7x slower than
+    # real time. FAST uses MIOpen's built-in heuristics instead of tuning. Measured on VoxCPM2 with an
+    # empty kernel cache: RTF 6.5 -> 0.92 (same speed as the tuned, warm cache).
+    MIOPEN_FIND_MODE: FAST
+
 # Backend probes used by `cvt doctor --probe-backends`.
 # Each probe builds a throwaway uv environment under CVT_DATA_DIR/envs/_probe-<name>
 # and runs harness/cvt/probes/backend_probe.py in it.
 probes:
   rocm:
-    python: "3.12"            # AMD's Windows ROCm wheels require Python 3.12
+    python: "3.12"            # AMD's Windows ROCm wheels exist for Python 3.10-3.13
     kind: torch
     expect: gpu
     packages: [torch]

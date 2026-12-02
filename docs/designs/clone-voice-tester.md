@@ -1177,6 +1177,69 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
 *   **Sentence markers (step 2):** `es-DO_v1.tsv` lists markers as `word:type` (types `s_final`, `rl`, `d_inter`, `z_c`, `n_final`) rather than character positions. A test checks that every marker word appears in its sentence.
 *   **Sentence count (step 2):** `es-DO_v1` has 28 sentences: the 25 planned, plus 3 short Dominican phrases the author asked for (S26 "¡Qué lo que, manito!" for KLK, S27 "Plátano maduro no vuelve a verde.", S28 "¡Los bobos son míos!"). Short phrases make the per-sentence Words score noisier, which is accepted. Abbreviations like "KLK" are written out, because models would read the letters and Whisper writes the words.
 *   **Microphone (step 2):** `cvt record` uses the WASAPI entry of the Windows default microphone at 48 kHz unless `--device` is given, because the MME entry may resample silently.
+- **Gate 0 (step 3, 2026-12-01).** `cvt desk` read the 21 model cards. Seven are candidates: chatterbox
+  (Multilingual), f5-tts, fish-speech (pinned to S2 Pro), openvoice-v2, qwen3-tts (1.7B Base), voxcpm2 and
+  xtts-v2. Decisions taken while filling `model.yaml`:
+  - **f5-tts** uses the community Spanish checkpoint `jpgallegoar/F5-Spanish`, which upstream lists in its
+    own `SHARED.md`. The code stays official and unchanged, so this uses `community_weights_of` rather than a
+    fork. The official weights are zh/en only.
+  - **orpheus** is the Canopy Labs `3b-es_it` research release (the base model is English only). It is
+    excluded as `CUDA_ONLY_DEP:vllm`, because the only documented inference package runs on vLLM.
+  - **voxtral-tts** is excluded as `NO_ZERO_SHOT_CLONING`: the open weights have 20 preset voices, and
+    custom voices go through Mistral's hosted AI Studio.
+  - **cosyvoice2-0.5b** and **indextts-2** are excluded as `NOT_SPANISH`, but their newer releases
+    (Fun-CosyVoice 3.0, IndexTTS-2.5) list Spanish. Each can be added later as a new model folder.
+  - `windows_supported: null` means the card says nothing about Windows, so Gate 1 decides. Only an explicit
+    "Linux only" statement gives `NO_WINDOWS`.
+  - Unquoted YAML dates are read as text, so `checked: 2026-12-01` works without quotes.
+- **Runner and Gate 1 (step 4, 2026-12-02).**
+  - `cvt_adapter` reaches model environments through `PYTHONPATH`, not as an installed path
+    dependency, so the locks hold no machine-specific paths.
+  - `cvt setup` builds the environment with `uv sync --frozen`. It then runs the adapter once in
+    `--prefetch` mode while online, so each model downloads its own files. After that, runs are
+    offline. The downloaded Hugging Face revision is written into `model.yaml`. An environment counts
+    as built only when the `.cvt-setup-ok` marker exists, and a failed build is deleted.
+  - ROCm PyTorch build settings live in `benchmark.yaml` under `backend_env`:
+    - `TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1` (fused attention)
+    - `MIOPEN_FIND_MODE=FAST`. Without it, MIOpen tunes kernels for every new audio length, and
+      VoxCPM2 ran at RTF 6.5 instead of 0.92 on a cold cache.
+  - The smoke test makes two passes over its 3 sentences (seeds 0 and 1). The speed comes from the
+    second pass, and the median ignores a single slow clip.
+  - AMD's Windows ROCm wheels exist for Python 3.10–3.13. uv locks with the Linux wheel's metadata,
+    so every ROCm lock limits `triton` to Linux.
+  - Some upstreams pin a torch version that has no ROCm Windows build: chatterbox (2.6.0) and
+    fish-speech (2.8.0). Their locks override only torch and torchaudio, which is a PyTorch build
+    choice. Code is unchanged.
+  - Adapters leave with `os._exit` after writing `result.json`, because ROCm on Windows can hang on
+    interpreter shutdown (seen with Qwen3-TTS). They run their `atexit` cleanup first: skipping it
+    left fish-speech's server running with ~10 GB of RAM, and the next load crashed (0xC0000005).
+    The runner kills a process still alive 30 s after its `done` event, without a failure code.
+  - `cvt setup` downloads `weights.hf_id` itself with `huggingface_hub` and `hf_xet`, which resume an
+    interrupted download. The model's own download once stalled for 2 hours on fish-speech's 11 GB.
+    `weights.files` limits the download to the files the model uses.
+  - An environment's ready marker records the hash of its `uv.lock`. A changed lock rebuilds it.
+  - `cvt install-tools` also installs FFmpeg 9.0.2 as shared DLLs (gyan.dev build, sha256-checked).
+    torchaudio 2.11 reads audio through torchcodec, which loads FFmpeg's DLLs; `ffmpeg.exe` alone is
+    not enough.
+  - Version constraints that stay inside the upstream's declared range are a build choice too:
+    - xtts-v2: `transformers>=4.57,<5`. coqui-tts declares no upper bound, and transformers 5 breaks
+      its GPT inference.
+    - fish-speech: `tensorboard==2.20.0`, the version in upstream's own `uv.lock`. Newer tensorboard
+      needs protobuf 6, which upstream caps below 6.
+  - Re-running `cvt desk` keeps a later-stage status (smoke, run) unless the model is now excluded.
+  - New reason code `BACKEND_LIMIT:<feature>`: the backend's PyTorch build lacks a feature the model
+    needs. It falls back to the next backend. AMD's Windows ROCm torch has no `torch.distributed`,
+    which F5-TTS's vocoder imports.
+  - **Exception to "PyTorch build only":** some environments add a dependency the upstream uses but
+    does not declare. This changes no code:
+    - `xtts-v2` adds `six` (coqui-tts 0.28.0 imports it).
+    - `xtts-v2` and `fish-speech` add `torchcodec` (torchaudio 2.11 needs it to load audio).
+  - `chatterbox` installs from GitHub at a pinned commit: the Multilingual V3 that the README documents
+    is not on PyPI yet. `fish-speech` runs upstream's documented local API server from a checkout of
+    the pinned commit, because its package only installs correctly in editable mode.
+  - `openvoice-v2`: `INSTALL_FAILED` on both backends. Its pin `faster-whisper==0.9.0` needs `av` 10.x,
+    which has only a source release; building it on Windows needs a C compiler and FFmpeg development
+    libraries.
 
 <!-- Provenance: Indicates initial structural drafting via EGM. -->
 

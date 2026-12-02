@@ -1,0 +1,35 @@
+# Gate 0 record for Breeze TTS 2. Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: breeze-tts-2
+name: Breeze TTS 2
+licence: BreezeBlue Research and Non-Commercial License (weights); Apache-2.0 (code)
+upstream:
+  repo: https://github.com/breezeblue-ai/breeze-tts
+  commit: null
+weights:
+  hf_id: BreezeBlue/Breeze-TTS-2
+  revision: null
+  available: true
+spanish:
+  official: false
+  evidence_quote: Generates natural English and Chinese speech with a single model.
+  card_url: https://huggingface.co/BreezeBlue/Breeze-TTS-2
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: Clone a speaker from clean reference audio and its exact transcript.
+  max_ref_seconds: null
+  needs_ref_text: true
+windows_supported: null
+known_cuda_only_deps: []
+python: '3.10'
+backends:
+- rocm
+- cpu
+settings: {}
+finetune:
+  available: false
+  entrypoint: null
+community_weights_of: null
+notes: Card lists "Linux and Python 3.10 or newer" and "A CUDA-capable NVIDIA GPU".

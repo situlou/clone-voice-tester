@@ -1,0 +1,24 @@
+# Test model for the runner, timers and report (design item 28). Skipped by `cvt desk`.
+schema_version: 1
+id: _dummy
+name: Dummy sine model
+licence: MIT
+upstream: {repo: null, commit: null}
+weights: {hf_id: null, revision: null, available: true}
+spanish:
+  official: true
+  evidence_quote: 'Test model: writes a sine wave for any text.'
+  card_url: https://github.com/situlou/clone-voice-tester
+  checked: "2026-12-01"
+cloning:
+  zero_shot: true
+  evidence_quote: 'Test model.'
+  max_ref_seconds: 20
+  needs_ref_text: false
+windows_supported: true
+known_cuda_only_deps: []
+python: "3.12"
+backends: [cpu]
+settings: {load_delay_s: 0, gen_delay_s: 0}
+finetune: {available: false, entrypoint: null}
+community_weights_of: null

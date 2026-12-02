@@ -59,7 +59,7 @@ def tool_env(tools: dict[str, dict] | None = None, tools_dir: Path = TOOLS_DIR,
         d = tool_dir(name, tools_dir)
         if not (d / MARKER).exists():
             continue
-        path_entries.append(str(d))
+        path_entries.append(str(d / spec.get("path", "")) if spec.get("path") else str(d))
         for key, value in (spec.get("env") or {}).items():
             env[key] = str(value).replace("{dir}", str(d))
     if path_entries:
@@ -98,6 +98,22 @@ def _unpack_msi(msi: Path, spec: dict, target: Path, work: Path) -> None:
     shutil.rmtree(extract, ignore_errors=True)
 
 
+def _unpack_archive(archive: Path, spec: dict, target: Path, work: Path) -> None:
+    """.zip / .7z / .tar.*: Windows' own bsdtar (libarchive) reads them all."""
+    extract = work / "extract"
+    shutil.rmtree(extract, ignore_errors=True)
+    extract.mkdir(parents=True)
+    tar = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "tar.exe"
+    r = subprocess.run([str(tar) if tar.exists() else "tar", "-xf", str(archive), "-C", str(extract)],
+                       check=False, capture_output=True, text=True, timeout=1200)
+    src = extract / spec.get("subdir", "")
+    if r.returncode != 0 or not src.is_dir():
+        raise ToolError(f"could not unpack {archive.name} (tar exit {r.returncode}: {r.stderr.strip()[:200]})")
+    shutil.rmtree(target, ignore_errors=True)
+    shutil.move(str(src), str(target))
+    shutil.rmtree(extract, ignore_errors=True)
+
+
 def install_tool(name: str, spec: dict, tools_dir: Path = TOOLS_DIR, force: bool = False,
                  downloader=_download) -> str:
     """Install one tool. Returns a short status line."""
@@ -115,6 +131,8 @@ def install_tool(name: str, spec: dict, tools_dir: Path = TOOLS_DIR, force: bool
                         "The download was deleted and nothing was installed.")
     if spec["kind"] == "msi":
         _unpack_msi(archive, spec, target, work)
+    elif spec["kind"] == "archive":
+        _unpack_archive(archive, spec, target, work)
     else:
         raise ToolError(f"{name}: unknown kind {spec['kind']!r}")
 

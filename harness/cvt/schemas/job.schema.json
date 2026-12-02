@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cvt/job.schema.json",
+  "title": "job.json: what the runner asks an adapter to do (private, under CVT_DATA_DIR/artifacts)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "benchmark_version", "model_id", "backend", "seeds", "reference",
+               "sentences", "output_dir", "timeout_per_sentence_s", "settings"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "benchmark_version": {"type": "string"},
+    "model_id": {"type": "string"},
+    "backend": {"enum": ["rocm", "directml", "cpu"]},
+    "seeds": {"type": "array", "items": {"type": "integer"}, "minItems": 1},
+    "reference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "wav", "transcript", "seconds"],
+      "properties": {
+        "id": {"type": "string"},
+        "wav": {"type": "string"},
+        "transcript": {"type": "string"},
+        "seconds": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "sentences": {
+      "type": "array", "minItems": 1,
+      "items": {"type": "object", "additionalProperties": false, "required": ["id", "text"],
+                "properties": {"id": {"type": "string"}, "text": {"type": "string", "minLength": 1}}}
+    },
+    "output_dir": {"type": "string"},
+    "timeout_per_sentence_s": {"type": "number"},
+    "settings": {"type": "object"}
+  }
+}

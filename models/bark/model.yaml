@@ -1,0 +1,34 @@
+# Gate 0 record for Bark (Suno). Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: bark
+name: Bark (Suno)
+licence: MIT
+upstream:
+  repo: https://github.com/suno-ai/bark
+  commit: null
+weights:
+  hf_id: suno/bark
+  revision: null
+  available: true
+spanish:
+  official: true
+  evidence_quote: Bark supports various languages out-of-the-box ... Spanish (es) | ✅
+  card_url: https://github.com/suno-ai/bark
+  checked: '2026-12-01'
+cloning:
+  zero_shot: false
+  evidence_quote: Bark does not currently support custom voice cloning.
+  max_ref_seconds: null
+  needs_ref_text: null
+windows_supported: null
+known_cuda_only_deps: []
+python: '3.10'
+backends:
+- rocm
+- cpu
+settings: {}
+finetune:
+  available: false
+  entrypoint: null
+community_weights_of: null

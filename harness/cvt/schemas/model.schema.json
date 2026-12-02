@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cvt/model.schema.json",
+  "title": "models/<id>/model.yaml",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "name", "licence", "upstream", "weights", "spanish", "cloning",
+               "windows_supported", "known_cuda_only_deps", "python", "backends", "settings", "finetune",
+               "community_weights_of"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^_?[a-z0-9]+(-[a-z0-9.]+)*$"},
+    "name": {"type": "string", "minLength": 1},
+    "licence": {"type": "string", "minLength": 1},
+    "upstream": {
+      "type": "object", "additionalProperties": false, "required": ["repo", "commit"],
+      "properties": {
+        "repo": {"type": ["string", "null"]},
+        "commit": {"type": ["string", "null"], "description": "Pinned at setup (Gate 1); null at Gate 0."}
+      }
+    },
+    "weights": {
+      "type": "object", "additionalProperties": false, "required": ["hf_id", "revision", "available"],
+      "properties": {
+        "hf_id": {"type": ["string", "null"]},
+        "revision": {"type": ["string", "null"]},
+        "sha256": {"type": "array", "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+        "available": {"type": "boolean"},
+        "gated": {"type": "boolean"},
+        "files": {"type": "array", "items": {"type": "string"},
+                  "description": "Only these file patterns are downloaded by cvt setup (default: whole repo)."}
+      }
+    },
+    "spanish": {
+      "type": "object", "additionalProperties": false,
+      "required": ["official", "evidence_quote", "card_url", "checked"],
+      "properties": {
+        "official": {"type": "boolean"},
+        "evidence_quote": {"type": "string", "minLength": 1},
+        "card_url": {"type": "string", "pattern": "^https://"},
+        "checked": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+      }
+    },
+    "cloning": {
+      "type": "object", "additionalProperties": false,
+      "required": ["zero_shot", "max_ref_seconds", "needs_ref_text"],
+      "properties": {
+        "zero_shot": {"type": "boolean"},
+        "evidence_quote": {"type": "string"},
+        "max_ref_seconds": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "needs_ref_text": {"type": ["boolean", "null"]}
+      }
+    },
+    "windows_supported": {"type": ["boolean", "null"], "description": "null = not stated; Gate 1 decides."},
+    "known_cuda_only_deps": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["pkg", "required"],
+        "properties": {
+          "pkg": {"type": "string"},
+          "required": {"type": "boolean"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "python": {"type": "string", "pattern": "^3[.][0-9]+$"},
+    "backends": {"type": "array", "items": {"enum": ["rocm", "directml", "cpu"]}, "uniqueItems": true},
+    "settings": {"type": "object"},
+    "finetune": {
+      "type": "object", "additionalProperties": false, "required": ["available"],
+      "properties": {
+        "available": {"type": "boolean"},
+        "entrypoint": {"type": ["string", "null"]},
+        "data_format": {"type": ["string", "null"]},
+        "smoke_args": {"type": "array", "items": {"type": "string"}},
+        "full_args": {"type": "array", "items": {"type": "string"}},
+        "loss_regex": {"type": ["string", "null"]},
+        "select": {"type": ["string", "null"]}
+      }
+    },
+    "community_weights_of": {"type": ["string", "null"],
+      "description": "Set when the weights are a community checkpoint of an official model (code unchanged)."},
+    "notes": {"type": "string"}
+  }
+}

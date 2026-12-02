@@ -10,6 +10,10 @@ dependencies = [
     "numpy>=1.26",
     "sounddevice>=0.4.6",
     "soundfile>=0.12",
+    "jsonschema>=4.21",
+    "psutil>=5.9",
+    "huggingface_hub[hf_xet]>=0.34",  # cvt setup downloads weights (resumable, Xet-backed repos)
+    "pywin32>=306; sys_platform == 'win32'",
 ]
 
 [project.scripts]

@@ -1,0 +1,39 @@
+# Gate 0 record for Qwen3-TTS 12Hz 1.7B Base. Filled from the model card on 2026-12-01.
+# Schema: harness/cvt/schemas/model.schema.json. Commit and revision are pinned at setup.
+schema_version: 1
+id: qwen3-tts
+name: Qwen3-TTS 12Hz 1.7B Base
+licence: Apache-2.0
+upstream:
+  repo: https://github.com/QwenLM/Qwen3-TTS
+  commit: null
+weights:
+  hf_id: Qwen/Qwen3-TTS-12Hz-1.7B-Base
+  revision: fd4b254389122332181a7c3db7f27e918eec64e3
+  available: true
+spanish:
+  official: true
+  evidence_quote: covers 10 major languages (Chinese, English, Japanese, Korean, German, French, Russian, Portuguese,
+    Spanish, and Italian)
+  card_url: https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base
+  checked: '2026-12-01'
+cloning:
+  zero_shot: true
+  evidence_quote: Base model capable of 3-second rapid voice clone from user audio input
+  max_ref_seconds: null
+  needs_ref_text: true
+windows_supported: null
+known_cuda_only_deps:
+- pkg: flash-attn
+  required: false
+  note: '"we recommend using FlashAttention 2" (optional)'
+python: '3.12'
+backends:
+- rocm
+- cpu
+settings:
+  language: Spanish
+finetune:
+  available: true
+  entrypoint: finetuning/
+community_weights_of: null

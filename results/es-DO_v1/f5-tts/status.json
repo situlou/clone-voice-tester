@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "f5-tts",
+  "name": "F5-TTS with Spanish weights (jpgallegoar/F5-Spanish)",
+  "stage": "smoke",
+  "status": "failed",
+  "reason": "TIMEBOX_EXCEEDED:projected",
+  "evidence_quote": "",
+  "card_url": "https://github.com/SWivid/F5-TTS/blob/main/src/f5_tts/infer/SHARED.md",
+  "checked": "2026-12-02",
+  "notes": "backend cpu, device cpu"
+}

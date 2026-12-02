@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "openvoice-v2",
+  "name": "OpenVoice V2 (MyShell)",
+  "stage": "smoke",
+  "status": "failed",
+  "reason": "INSTALL_FAILED",
+  "evidence_quote": "",
+  "card_url": "https://huggingface.co/myshell-ai/OpenVoiceV2",
+  "checked": "2026-12-02",
+  "notes": "backend None, device None"
+}
