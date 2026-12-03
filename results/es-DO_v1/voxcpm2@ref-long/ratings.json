@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "voxcpm2@ref-long",
+  "rater_id": "author",
+  "dimensions": {
+    "accent": {
+      "mean": 2.875,
+      "sd": 1.126,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 46.9
+    },
+    "natural": {
+      "mean": 3.625,
+      "sd": 0.518,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 65.6
+    }
+  },
+  "base_dimensions": {
+    "accent": {
+      "mean": 2.75,
+      "sd": 1.488,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 43.8
+    },
+    "natural": {
+      "mean": 3.625,
+      "sd": 0.916,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 65.6
+    }
+  }
+}

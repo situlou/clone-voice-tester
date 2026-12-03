@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "chatterbox@ref-long",
+  "name": "Chatterbox Multilingual (Resemble AI) @ref-long",
+  "stage": "run",
+  "status": "failed",
+  "reason": "VARIANT_NOT_APPLICABLE",
+  "evidence_quote": "",
+  "card_url": "https://github.com/resemble-ai/chatterbox",
+  "checked": "2026-12-03",
+  "notes": "n/a: the model uses at most 10 s of reference audio"
+}
