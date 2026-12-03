@@ -1286,6 +1286,16 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
   - The low-anchor check failed again (rated 5 in both sessions). The clips were checked: the filter works.
     The likely cause is that a muffled real voice still sounds Dominican and human.
 
+- **Phase 2 (step 10, 2026-12-03, in progress).**
+  - Upstream training code stays unchanged (author's decision).
+  - Probe, with weights discarded, on A1 and B01-B10: VoxCPM2 LoRA trained on CPU (50 steps, 3 min 48 s; it needs
+    `dtype: float32` in a copy of its `config.json`). XTTS-v2 trained on ROCm (60 steps, 8 min 17 s). Both reloaded
+    and generated audio. VoxCPM2 on ROCm fails (`torch.distributed` missing). Qwen3-TTS fails (`flash_attn` missing).
+    No training code was found in the Chatterbox repository.
+  - VoxCPM2 goes first: 1000 steps of 16 clips, about 19 h projected from the probe, checkpoint every 250 steps.
+  - Set E is 600 original Dominican sentences (written for this project, style approved by the author), not a
+    public-domain source: the Common Voice text (CC0) gave only 347 usable lines, many archaic or Castilian.
+
 <!-- Provenance: Indicates initial structural drafting via EGM. -->
 
 *Drafted with EGM*
