@@ -74,6 +74,26 @@ for the full method.
 
 <!-- cvt:results:end -->
 
+### What the variant names mean
+
+A name like `qwen3-tts@ref-long` means: the model `qwen3-tts`, run again with one input changed. The model
+itself does not change. These variants (Phase 1.5) test cheap ways to make the accent more Dominican.
+
+| Name | What changes | Question it answers |
+| --- | --- | --- |
+| no `@` | Nothing. The normal run: a short clip of the author reading (21.85 s), and normal spelling. | How good is the model by default? |
+| `@ref-long` | A longer clip of the author reading (84.5 s). | Does hearing more of the voice help? |
+| `@ref-spont` | A clip of the author talking freely, not reading (54.5 s). "Spont" is short for spontaneous. | Does natural speech carry more accent? |
+| `@text-respelled` | The sentences are spelled the way a Dominican says them. Same clip as the normal run. | Does writing the accent help? |
+
+Example of respelling (sentence S04):
+
+- Normal: `Ayer compramos pescado fresco en el mercado y lo cocinamos con limón y ajo.`
+- Respelled: `Ayer compramo' pecao fresco en el mercado y lo cocinamo' con limón y ajo.`
+
+Words is always scored against the normal spelling. Chatterbox has no `@ref-long` run because it uses only
+the first 10 seconds of a clip.
+
 ### Excluded models
 
 <!-- cvt:excluded:start -->
