@@ -59,6 +59,18 @@ class Outcome:
     exit_code: int | None = None
 
 
+@dataclass(frozen=True)
+class Variant:
+    """Phase 1.5: inputs swapped into a full run. None keeps the Phase 1 input."""
+    name: str
+    reference: dict | None = None
+    sentences: list[dict] | None = None
+
+
+def run_id(model: Model, variant: Variant | None) -> str:
+    return f"{model.id}@{variant.name}" if variant else model.id
+
+
 # ---------------------------------------------------------------- job building
 
 def choose_reference(recordings: Path, max_ref: float | None) -> dict:
@@ -238,10 +250,11 @@ def write_json(path: Path, data: dict) -> Path:
 
 
 def write_stage_status(model: Model, version: str, stage: str, ok: bool, reason: str | None,
-                       note: str, results_dir: Path) -> None:
+                       note: str, results_dir: Path, variant: str | None = None) -> None:
     from cvt.desk import write_status
 
-    record = {"schema_version": 1, "benchmark_version": version, "id": model.id, "name": model.name,
+    record = {"schema_version": 1, "benchmark_version": version, "id": f"{model.id}@{variant}" if variant else model.id,
+              "name": f"{model.name} @{variant}" if variant else model.name,
               "stage": stage, "status": "ok" if ok else "failed", "reason": reason,
               "evidence_quote": "", "card_url": model.spec["spanish"]["card_url"],
               "checked": datetime.now(UTC).date().isoformat()}
@@ -291,11 +304,14 @@ def setup(model: Model, backend: str, paths: DataPaths, limits: Limits | None = 
 
 
 def gate_one(model: Model, gate: str, backend: str, paths: DataPaths, limits: Limits, bench: dict, ref: dict,
-             python: Path | str | None = None) -> tuple[Outcome, int]:
+             python: Path | str | None = None, variant: Variant | None = None) -> tuple[Outcome, int]:
     """One attempt on one backend. Returns the outcome and the number of clips the job asked for."""
     version = bench["benchmark_version"]
-    out = paths.artifacts / version / model.id / f"{gate}-{backend}"
-    sents = sentences(bench["smoke_sentences"] if gate == "smoke" else None)
+    out = paths.artifacts / version / run_id(model, variant) / f"{gate}-{backend}"
+    if variant and variant.sentences:
+        sents = variant.sentences
+    else:
+        sents = sentences(bench["smoke_sentences"] if gate == "smoke" else None)
     seeds = bench["seeds"]["smoke" if gate == "smoke" else "full"]
     if gate == "run":  # clips from an earlier attempt must never be scored as part of this one
         for stale in out.glob("S*_s*.wav"):
@@ -314,7 +330,7 @@ def smoke(model: Model, paths: DataPaths, backends: list[str] | None = None, lim
 
 
 def full_run(model: Model, paths: DataPaths, limits: Limits | None = None, results_dir: Path = RESULTS_DIR,
-             python: Path | str | None = None, force: bool = False) -> dict:
+             python: Path | str | None = None, force: bool = False, variant: Variant | None = None) -> dict:
     """Gate 2: every sentence x 3 seeds, starting on the backend that passed Gate 1."""
     folder = results_dir / load_benchmark()["benchmark_version"] / model.id
     if not (folder / "smoke.json").is_file():
@@ -322,16 +338,18 @@ def full_run(model: Model, paths: DataPaths, limits: Limits | None = None, resul
     gate1 = json.loads((folder / "smoke.json").read_text(encoding="utf-8"))
     if gate1["status"] != "ok":
         raise RunError(f"{model.id}: did not pass Gate 1 ({gate1['reason']}), so the full run is refused.")
-    if (folder / "run.json").is_file() and not force:
-        raise RunError(f"{model.id}: already has a full run. Use --force to replace it and its clips.")
+    rid = run_id(model, variant)
+    if (folder.parent / rid / "run.json").is_file() and not force:
+        raise RunError(f"{rid}: already has a full run. Use --force to replace it and its clips.")
     backends = model.spec["backends"]
     used = gate1["backend_requested"]
     backends = backends[backends.index(used):] if used in backends else [used]
-    return _run_gate("run", model, paths, backends, limits, results_dir, python)
+    return _run_gate("run", model, paths, backends, limits, results_dir, python, variant)
 
 
 def _run_gate(gate: str, model: Model, paths: DataPaths, backends: list[str], limits: Limits | None,
-              results_dir: Path, python: Path | str | None) -> dict:
+              results_dir: Path, python: Path | str | None, variant: Variant | None = None) -> dict:
+    rid = run_id(model, variant)
     bench = load_benchmark()
     limits = limits or Limits.from_benchmark(bench)
     version = bench["benchmark_version"]
@@ -347,8 +365,9 @@ def _run_gate(gate: str, model: Model, paths: DataPaths, backends: list[str], li
                 if reason and reason.startswith(FALLBACK_REASONS):
                     continue
                 break
-        ref = choose_reference(paths.recordings, model.spec["cloning"].get("max_ref_seconds"))
-        o, expected = gate_one(model, gate, backend, paths, limits, bench, ref, python)
+        ref = (variant and variant.reference) or choose_reference(
+            paths.recordings, model.spec["cloning"].get("max_ref_seconds"))
+        o, expected = gate_one(model, gate, backend, paths, limits, bench, ref, python, variant)
         r = o.result
         rtf = rtf_median(r.get("per_clip", []))
         device = r.get("device_actual")
@@ -359,7 +378,7 @@ def _run_gate(gate: str, model: Model, paths: DataPaths, backends: list[str], li
         if gate == "smoke" and o.status == "ok" and projected is not None and projected > limits.generation_s / 60:
             reason = "TIMEBOX_EXCEEDED:projected"
         run = {
-            "schema_version": 1, "benchmark_version": version, "id": model.id, "gate": gate,
+            "schema_version": 1, "benchmark_version": version, "id": rid, "gate": gate,
             "status": "ok" if o.status == "ok" and not reason else "failed", "reason": reason,
             "backend_requested": backend, "device_actual": device,
             "silent_cpu_fallback": backend in ("rocm", "directml") and bool(device) and device.startswith("cpu"),
@@ -372,16 +391,17 @@ def _run_gate(gate: str, model: Model, paths: DataPaths, backends: list[str], li
             "attempts": attempts,
         }
         attempts.append({"backend": backend, "stage": gate, "reason": reason})
-        log_event(paths.logs, model.id, gate, run["status"], backend=backend, reason=reason,
+        log_event(paths.logs, rid, gate, run["status"], backend=backend, reason=reason,
                   rtf=rtf, projected=projected, device=device)
         if run["status"] == "ok" or not (reason and reason.startswith(FALLBACK_REASONS)):
             break
     if not run:
-        run = {"schema_version": 1, "benchmark_version": version, "id": model.id, "gate": gate,
+        run = {"schema_version": 1, "benchmark_version": version, "id": rid, "gate": gate,
                "status": "failed", "reason": attempts[-1]["reason"] if attempts else "NO_BACKEND",
                "error_excerpt": clean_text(setup_error)[-1500:] or None, "attempts": attempts}
-    validate(run, "run", f"run of {model.id}")
-    write_json(results_dir / version / model.id / f"{gate}.json", run)
+    validate(run, "run", f"run of {rid}")
+    write_json(results_dir / version / rid / f"{gate}.json", run)
     write_stage_status(model, version, gate, run["status"] == "ok", run["reason"],
-                       f"backend {run.get('backend_requested')}, device {run.get('device_actual')}", results_dir)
+                       f"backend {run.get('backend_requested')}, device {run.get('device_actual')}", results_dir,
+                       variant.name if variant else None)
     return run

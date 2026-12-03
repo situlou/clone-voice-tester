@@ -1271,6 +1271,20 @@ All paths are relative to the repo root `E:\Projects\IA\clone-voice-tester\`. `E
   - `openvoice-v2`: `INSTALL_FAILED` on both backends. Its pin `faster-whisper==0.9.0` needs `av` 10.x,
     which has only a source release; building it on Windows needs a C compiler and FFmpeg development
     libraries.
+- **Phase 1.5 (step 9, done 2026-12-03).**
+  - Picks: qwen3-tts, voxcpm2 and chatterbox.
+  - `ref-long` is A4, used whole (84.5 s as recorded). It is n/a for chatterbox, whose own code keeps only
+    the first 10 s of a reference. `ref-spont` is D1, used whole (54.5 s).
+  - `ref-spont` refuses to run without a transcript checked by the author. `text-respelled` refuses to run
+    until `author_checked: true` is set in `eval/variants.yaml`.
+  - Variants are rated with `cvt rate --phase variants`, together with their base models. Accent and Natural
+    changes are measured inside those sessions. Phase 1 ratings stay frozen.
+  - The low anchor is now cut at 1000 Hz. The 3500 Hz cut barely changed the author's recordings, so the
+    Phase 1 check failed.
+  - Outcome: no variant reached the +25 Accent flag. Best: `qwen3-tts@ref-long`, +15.6. Accent repeat
+    ratings differed by 0.89 points on the 1-5 scale (about 22 of 100), so this gain is not conclusive.
+  - The low-anchor check failed again (rated 5 in both sessions). The clips were checked: the filter works.
+    The likely cause is that a muffled real voice still sounds Dominican and human.
 
 <!-- Provenance: Indicates initial structural drafting via EGM. -->
 

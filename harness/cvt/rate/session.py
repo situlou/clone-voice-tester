@@ -21,8 +21,9 @@ import soundfile as sf
 from cvt.config import RESULTS_DIR, DataPaths
 
 DIMENSIONS = ("accent", "natural")
+PHASES = ("base", "variants")
 FIELDS = ["session", "time", "clip", "rater_id", "dimension", "score", "broken"]
-LOW_PASS_HZ = 3500
+LOW_PASS_HZ = 1000  # Phase 1 used 3500, which barely changed the author's recordings
 REPEAT_SHARE = 0.10
 RATER = "author"
 
@@ -75,13 +76,21 @@ def record(paths: DataPaths, session: str, dimension: str, clip: str, score: int
                     "broken": int(broken)})
 
 
-def run_models(version: str, results_dir: Path = RESULTS_DIR) -> list[str]:
-    """Ids of the models whose full run finished."""
+def phase_of(info: dict) -> str:
+    return info.get("phase", "base")
+
+
+def run_models(version: str, results_dir: Path = RESULTS_DIR, phase: str = "base") -> list[str]:
+    """Ids whose full run finished. Phase "variants": every variant plus its base model."""
     out = []
     for f in sorted((results_dir / version).glob("*/run.json")):
         if json.loads(f.read_text(encoding="utf-8"))["status"] == "ok":
             out.append(f.parent.name)
-    return out
+    bases = [i for i in out if "@" not in i]
+    if phase == "base":
+        return bases
+    variants = [i for i in out if "@" in i]
+    return [b for b in bases if any(v.split("@")[0] == b for v in variants)] + variants
 
 
 def low_pass(audio: np.ndarray, sr: int, cutoff: float = LOW_PASS_HZ) -> np.ndarray:
@@ -114,11 +123,11 @@ def source(paths: DataPaths, version: str, item: dict, seed: int) -> Path:
 
 
 def create(paths: DataPaths, dimension: str, bench: dict, results_dir: Path = RESULTS_DIR,
-           seed: int | None = None) -> str:
+           seed: int | None = None, phase: str = "base") -> str:
     version = bench["benchmark_version"]
-    models = run_models(version, results_dir)
+    models = run_models(version, results_dir, phase)
     if not models:
-        raise RateError("No model has finished its full run yet. Run: cvt run --all")
+        raise RateError("Nothing to rate yet. Run: cvt run --all (or cvt variant for --phase variants)")
     seed = secrets.randbits(32) if seed is None else seed
     items = plan(models, bench["rating_sentences"], seed)
     clip_seed = bench["seeds"]["rating"][0]
@@ -135,19 +144,22 @@ def create(paths: DataPaths, dimension: str, bench: dict, results_dir: Path = RE
             audio = low_pass(audio, sr)
         sf.write(str(folder / f"{it['clip']}.wav"), np.clip(audio, -1, 1), sr, subtype="PCM_16")
     key = load_key(paths)
-    key["sessions"][session] = {"dimension": dimension, "benchmark_version": version, "order_seed": seed,
+    key["sessions"][session] = {"dimension": dimension, "benchmark_version": version, "order_seed": seed, "phase": phase,
                                 "models": models, "items": items}
     _save_key(paths, key)
     return session
 
 
-def open_session(paths: DataPaths, dimension: str, bench: dict, results_dir: Path = RESULTS_DIR) -> tuple[str, bool]:
+def open_session(paths: DataPaths, dimension: str, bench: dict, results_dir: Path = RESULTS_DIR,
+                 phase: str = "base") -> tuple[str, bool]:
     """Resumes the unfinished session of this dimension, or starts one. Returns (session, resumed)."""
     if dimension not in DIMENSIONS:
         raise RateError(f"--dimension must be one of: {', '.join(DIMENSIONS)}")
+    if phase not in PHASES:
+        raise RateError(f"--phase must be one of: {', '.join(PHASES)}")
     key = load_key(paths)
     for s, info in key["sessions"].items():
-        if info["dimension"] == dimension and info["benchmark_version"] == bench["benchmark_version"] \
+        if phase_of(info) == phase and info["dimension"] == dimension and info["benchmark_version"] == bench["benchmark_version"] \
                 and not is_complete(paths, key, s):
             return s, True
-    return create(paths, dimension, bench, results_dir), False
+    return create(paths, dimension, bench, results_dir, phase=phase), False

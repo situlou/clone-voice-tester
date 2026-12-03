@@ -1,8 +1,8 @@
 """cvt command line.
 
-Available: init, install-tools, doctor, privacy-check, record, desk, setup, smoke, run, score, rate, reveal, report.
-The other commands in the design (variants, ft-smoke,
-finetune, clean) arrive in later build steps.
+Available: init, install-tools, doctor, privacy-check, record, desk, setup, smoke, run, score, rate, reveal,
+report, variants, variant.
+The other commands in the design (ft-smoke, finetune, clean) arrive in later build steps.
 """
 
 from __future__ import annotations
@@ -243,13 +243,18 @@ def score(
     from cvt.models import ModelError, discover, select
     from cvt.scoring import ScoreError
     from cvt.scoring import score as do_score
+    from cvt.variants import NAMES, as_variant, base_id
 
     if gate not in ("run", "smoke"):
         typer.echo("--gate must be run or smoke", err=True)
         raise typer.Exit(2)
     try:
         found = discover()
-        models = found if all_models else select(found, model_ids or [])
+        if all_models:
+            models = found + [as_variant(m, n) for m in found for n in NAMES]
+        else:
+            by_base = [(i, select(found, [base_id(i)])[0]) for i in model_ids or []]
+            models = [as_variant(m, i.split("@", 1)[1]) if "@" in i else m for i, m in by_base]
         if not models and not self_check:
             typer.echo("Name models or pass --all.", err=True)
             raise typer.Exit(2)
@@ -272,6 +277,7 @@ def score(
 @app.command()
 def rate(
     dimension: Annotated[str, typer.Option("--dimension", help="accent or natural (separate sessions).")],
+    phase: Annotated[str, typer.Option("--phase", help="base, or variants (Phase 1.5).")] = "base",
     no_browser: Annotated[bool, typer.Option("--no-browser", help="Only print the page address.")] = False,
 ) -> None:
     """Rate the clips blind in a local web page. An unfinished session resumes."""
@@ -281,7 +287,7 @@ def rate(
 
     try:
         paths = DataPaths(data_dir())
-        session, resumed = open_session(paths, dimension, load_benchmark())
+        session, resumed = open_session(paths, dimension, load_benchmark(), phase=phase)
     except (ConfigError, RateError) as e:
         typer.echo(f"Error: {e}", err=True)
         raise typer.Exit(1) from None
@@ -303,11 +309,68 @@ def reveal() -> None:
         raise typer.Exit(1) from None
     for mid, dims in out["models"].items():
         typer.echo(f"{mid:<14} " + "  ".join(f"{d}: {v['score']} (n={v['n']})" for d, v in dims.items()))
-    for d, c in out["checks"]["dimensions"].items():
-        typer.echo(f"check {d}: your real voice {c['hidden_reference']['score']}, low anchor {c['low_anchor']['score']}, "
+    checks = [(p, d, c) for p, x in out["checks"].items() for d, c in x["dimensions"].items()]
+    for p, d, c in checks:
+        typer.echo(f"check {p} {d}: your real voice {c['hidden_reference']['score']}, low anchor {c['low_anchor']['score']}, "
                    f"repeat difference {c['repeat_mean_abs_diff']} ({c['repeat_pairs']} pairs)")
     if out["unfinished"]:
         typer.echo(f"{out['unfinished']} unfinished session(s) not included.")
+
+
+@app.command()
+def variants(
+    do_pick: Annotated[bool, typer.Option("--pick", help="Choose the models again from the results.")] = False,
+) -> None:
+    """Phase 1.5: list the models that get the cheap accent fixes."""
+    from cvt.config import load_benchmark
+    from cvt.report import ReportError
+    from cvt.runner import RunError
+    from cvt.variants import NAMES, load_config, load_picks, pick
+
+    try:
+        version = load_benchmark()["benchmark_version"]
+        picks = pick(version, load_config()) if do_pick else load_picks(version)
+    except (RunError, ReportError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"Models: {', '.join(picks)}\nVariants: {', '.join(NAMES)}")
+
+
+@app.command()
+def variant(
+    model_id: Annotated[str, typer.Argument(help="A model from `cvt variants`.")],
+    name: Annotated[str, typer.Option("--name", help="ref-long, ref-spont or text-respelled.")],
+    force: Annotated[bool, typer.Option("--force", help="Replace an earlier run of this variant.")] = False,
+) -> None:
+    """Phase 1.5: full run of one variant, then its automatic scores."""
+    from cvt.config import ConfigError, DataPaths, data_dir, load_benchmark
+    from cvt.models import ModelError, discover, select
+    from cvt.runner import RunError
+    from cvt.scoring import ScoreError
+    from cvt.scoring import score as run_scoring
+    from cvt.variants import NotApplicable, as_variant, load_picks
+    from cvt.variants import run as do_run
+
+    try:
+        paths = DataPaths(data_dir())
+        picks = load_picks(load_benchmark()["benchmark_version"])
+        if model_id not in picks:
+            raise RunError(f"{model_id} is not in the pick list: {', '.join(picks)}")
+        model = select(discover(), [model_id])[0]
+        typer.echo(f"{model_id}@{name}: generating ...")
+        r = do_run(model, name, paths, force=force)
+        if isinstance(r, NotApplicable):
+            typer.echo(f"{model_id}@{name}: {r.reason}")
+            return
+        typer.echo(f"{r['id']}: {r['status']}" + (f" ({r['reason']})" if r["reason"] else "")
+                   + f", {r.get('clips', 0)} clips, {r.get('generation_seconds')} s, device {r.get('device_actual')}")
+        if r["status"] != "ok":
+            raise typer.Exit(1)
+        for s in run_scoring([as_variant(model, name)], paths):
+            typer.echo(f"{s['id']}: timbre {s['kpi']['timbre']['mean']:.1f}, words {s['kpi']['words']['mean']:.1f}")
+    except (ConfigError, ModelError, RunError, ScoreError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        raise typer.Exit(1) from None
 
 
 @app.command()
