@@ -24,12 +24,26 @@ def _stats(scores: list[int], broken: int) -> dict:
 
 
 def reveal(paths: DataPaths, version: str, results_dir: Path = RESULTS_DIR) -> dict:
-    """Unfinished sessions stay blind. Repeats feed the consistency check, not the averages."""
+    """Unfinished sessions stay blind. Repeats feed the consistency check, not the averages.
+
+    Phase 1.5 sessions re-rate each base model next to its variants. Those base ratings are stored with the
+    variant (`base_dimensions`), so a change is measured inside one session and Phase 1 results stay frozen.
+    """
     key = ses.load_key(paths)
     mine = {s: i for s, i in key["sessions"].items() if i["benchmark_version"] == version}
     done = [s for s in mine if ses.is_complete(paths, key, s)]
     if not done:
         raise ses.RateError("No finished rating session yet. Run: cvt rate --dimension accent")
+    out: dict = {"models": {}, "checks": {}, "unfinished": len(mine) - len(done)}
+    for phase in ses.PHASES:
+        chosen = [s for s in done if ses.phase_of(mine[s]) == phase]
+        if chosen:
+            _reveal_phase(phase, chosen, mine, paths, version, results_dir, out)
+    return out
+
+
+def _reveal_phase(phase: str, done: list[str], mine: dict, paths: DataPaths, version: str, results_dir: Path,
+                  out: dict) -> None:
     scores: dict[tuple[str, str], list[int]] = {}
     broken: dict[tuple[str, str], int] = {}
     diffs: dict[str, list[int]] = {}
@@ -57,16 +71,20 @@ def reveal(paths: DataPaths, version: str, results_dir: Path = RESULTS_DIR) -> d
 
     dims = sorted({mine[s]["dimension"] for s in done})
     models = sorted({m for s in done for m in mine[s]["models"]})
-    out: dict = {"models": {}, "unfinished": len(mine) - len(done)}
     for m in models:
+        if phase == "variants" and "@" not in m:
+            continue
         data = {"schema_version": 1, "benchmark_version": version, "id": m, "rater_id": ses.RATER,
                 "dimensions": {d: stats(m, d) for d in dims}}
+        if phase == "variants":
+            data["base_dimensions"] = {d: stats(m.split("@")[0], d) for d in dims}
         validate(data, "ratings", f"ratings of {m}")
         write_json(results_dir / version / m / "ratings.json", data)
         out["models"][m] = data["dimensions"]
-    out["checks"] = {"schema_version": 1, "benchmark_version": version, "rater_id": ses.RATER, "dimensions": {
+    checks = {"schema_version": 1, "benchmark_version": version, "rater_id": ses.RATER, "dimensions": {
         d: {"repeat_pairs": len(diffs[d]),
             "repeat_mean_abs_diff": round(statistics.mean(diffs[d]), 3) if diffs[d] else None,
             "hidden_reference": stats("_real", d), "low_anchor": stats("_anchor", d)} for d in dims}}
-    write_json(results_dir / version / "rater_checks.json", out["checks"])
-    return out
+    out["checks"][phase] = checks
+    name = "rater_checks.json" if phase == "base" else "rater_checks_variants.json"
+    write_json(results_dir / version / name, checks)

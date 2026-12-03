@@ -41,6 +41,7 @@ def test_prompt_files_have_expected_counts():
     assert len(rec.load_prompts("B")) == 10
     assert len(rec.load_prompts("C")) == 28
     assert len(rec.load_prompts("D")) == 3
+    assert len(rec.load_prompts("E")) == 600
 
 
 def test_reference_clips_target_6_10_20_60():
@@ -66,7 +67,7 @@ def test_sentence_markers_appear_in_their_sentence():
 
 def test_no_sentence_shared_between_sets():
     texts = {}
-    for s in ("A", "B", "C", "D"):
+    for s in rec.SETS:
         for p in rec.load_prompts(s):
             assert p.text not in texts, f"{s}/{p.id} repeats {texts.get(p.text)}"
             texts[p.text] = f"{s}/{p.id}"

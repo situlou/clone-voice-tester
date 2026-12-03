@@ -10,6 +10,8 @@
     "benchmark_version": {"type": "string"},
     "id": {"type": "string"},
     "rater_id": {"type": "string"},
+    "base_dimensions": {"$ref": "#/properties/dimensions",
+      "description": "Phase 1.5 only: the base model's ratings from the same sessions."},
     "dimensions": {
       "type": "object",
       "propertyNames": {"enum": ["accent", "natural"]},

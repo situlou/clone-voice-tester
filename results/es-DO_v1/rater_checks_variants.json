@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "rater_id": "author",
+  "dimensions": {
+    "accent": {
+      "repeat_pairs": 9,
+      "repeat_mean_abs_diff": 0.889,
+      "hidden_reference": {
+        "mean": 5,
+        "sd": 0.0,
+        "n": 8,
+        "broken_rate": 0.0,
+        "score": 100
+      },
+      "low_anchor": {
+        "mean": 5,
+        "sd": null,
+        "n": 1,
+        "broken_rate": 0.0,
+        "score": 100
+      }
+    },
+    "natural": {
+      "repeat_pairs": 9,
+      "repeat_mean_abs_diff": 0.889,
+      "hidden_reference": {
+        "mean": 4.875,
+        "sd": 0.354,
+        "n": 8,
+        "broken_rate": 0.0,
+        "score": 96.9
+      },
+      "low_anchor": {
+        "mean": 5,
+        "sd": null,
+        "n": 1,
+        "broken_rate": 0.0,
+        "score": 100
+      }
+    }
+  }
+}

@@ -58,9 +58,20 @@ for the full method.
 | Rank | Model | Status | Overall ↑ | Timbre ↑ | Words ↑ | Accent ↑ | Natural ↑ | Backend | Speed (RTF ↓) | Peak VRAM | Licence | Fine-tuned |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Qwen3-TTS 12Hz 1.7B Base | ok | 82.6 | 88.7 | 97.7 | 59.4 | 84.4 | rocm | 1.24 | 7.9 GB | Apache-2.0 | no |
+| ↳ | `qwen3-tts@ref-long` | ok | 84.0 (+3.8) | 91.5 (+2.8) | 97.4 (-0.3) | 75.0 (+15.6) | 71.9 (-3.1) | rocm | 1.53 | 8.4 GB | Apache-2.0 | no |
+| ↳ | `qwen3-tts@ref-spont` | ok | 75.0 (-5.2) | 80.6 (-8.2) | 97.6 (-0.1) | 50.0 (-9.4) | 71.9 (-3.1) | rocm | 1.43 | 8.3 GB | Apache-2.0 | no |
+| ↳ | `qwen3-tts@text-respelled` | ok | 78.1 (-2.1) | 88.4 (-0.4) | 95.8 (-1.9) | 53.1 (-6.3) | 75.0 (+0.0) | rocm | 1.33 | 7.9 GB | Apache-2.0 | no |
 | 2 | VoxCPM2 (OpenBMB) | ok | 80.2 | 92.0 | 97.6 | 56.2 | 75.0 | rocm | 0.81 | 9.3 GB | Apache-2.0 | no |
+| ↳ | `voxcpm2@ref-long` | ok | 76.2 (+1.4) | 94.0 (+2.0) | 98.4 (+0.7) | 46.9 (+3.1) | 65.6 (+0.0) | rocm | 1.22 | 13.1 GB | Apache-2.0 | no |
+| ↳ | `voxcpm2@ref-spont` | ok | 73.8 (-1.0) | 83.8 (-8.2) | 98.8 (+1.1) | 50.0 (+6.2) | 62.5 (-3.1) | rocm | 1.36 | 10.6 GB | Apache-2.0 | no |
+| ↳ | `voxcpm2@text-respelled` | ok | 74.0 (-0.8) | 91.3 (-0.7) | 95.4 (-2.3) | 56.2 (+12.4) | 53.1 (-12.5) | rocm | 0.98 | 9.3 GB | Apache-2.0 | no |
 | 3 | Chatterbox Multilingual (Resemble AI) | ok | 59.7 | 90.0 | 95.5 | 9.4 | 43.8 | rocm | 1.32 | 6.2 GB | MIT | no |
+| ↳ | `chatterbox@ref-spont` | ok | 51.7 (-1.8) | 84.0 (-6.1) | 97.6 (+2.2) | 9.4 (+0.0) | 15.6 (-3.2) | rocm | 1.50 | 6.4 GB | MIT | no |
+| ↳ | `chatterbox@text-respelled` | ok | 54.8 (+1.4) | 89.9 (-0.1) | 91.9 (-3.5) | 12.5 (+3.1) | 25.0 (+6.2) | rocm | 1.78 | 6.1 GB | MIT | no |
 | 4 | Coqui XTTS-v2 | ok | 47.4 | 79.1 | 98.1 | 0.0 | 12.5 | rocm | 0.42 | 4.4 GB | Coqui Public Model License (weights); MPL-2.0 (code) | no |
+
+↳ rows are Phase 1.5 variants. The change from the base model is in parentheses. Accent, Natural and Overall changes use the base model's ratings from the same session, not the row above.
+
 <!-- cvt:results:end -->
 
 ### Excluded models
@@ -70,6 +81,7 @@ for the full method.
 | --- | --- | --- | --- | --- |
 | Bark (Suno) | desk | `NO_ZERO_SHOT_CLONING` | Bark does not currently support custom voice cloning. | 2026-12-01 |
 | Breeze TTS 2 | desk | `NOT_SPANISH` | Generates natural English and Chinese speech with a single model. | 2026-12-01 |
+| Chatterbox Multilingual (Resemble AI) @ref-long | run | `VARIANT_NOT_APPLICABLE` | n/a: the model uses at most 10 s of reference audio | 2026-12-03 |
 | CosyVoice2-0.5B (FunAudioLLM) | desk | `NOT_SPANISH` | The only list naming Spanish ("Covers 9 common languages (... Spanish ...)") describes Fun-CosyVoice 3.0, not CosyVoice2. | 2026-12-01 |
 | Dia 1.6B (Nari Labs) | desk | `NOT_SPANISH` | The model only supports English generation at the moment. | 2026-12-01 |
 | F5-TTS with Spanish weights (jpgallegoar/F5-Spanish) | smoke | `TIMEBOX_EXCEEDED:projected` | backend cpu, device cpu | 2026-12-02 |
@@ -128,7 +140,7 @@ uv run --project harness cvt --help      # list available commands
 | `cvt rate --dimension accent\|natural` | Your blind listening ratings in a local web page (Spanish). One session per dimension; an unfinished session resumes. | available |
 | `cvt reveal` | Matches finished sessions to models and writes averages to `results/`. Run it after rating **both** dimensions. | available |
 | `cvt report` | Writes the tables in this README and [docs/RESULTS.md](docs/RESULTS.md). | available |
-| `cvt variants`, `cvt variant` | Phase 1.5: cheap accent fixes on the best models. | planned (step 9) |
+| `cvt variants`, `cvt variant` | Phase 1.5: cheap accent fixes on the best models. `cvt variants --pick` chooses them; `cvt variant <id> --name <variant>` generates and scores one. Rate them with `cvt rate --phase variants`. | available |
 | `cvt ft-smoke`, `cvt finetune` | Phase 2: fine-tuning on your voice. | planned (step 10) |
 | `cvt clean` | Deletes an excluded model's environment and weights. | planned |
 

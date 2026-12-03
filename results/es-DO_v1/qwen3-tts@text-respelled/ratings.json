@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "benchmark_version": "es-DO_v1",
+  "id": "qwen3-tts@text-respelled",
+  "rater_id": "author",
+  "dimensions": {
+    "accent": {
+      "mean": 3.125,
+      "sd": 1.126,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 53.1
+    },
+    "natural": {
+      "mean": 4,
+      "sd": 0.535,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 75
+    }
+  },
+  "base_dimensions": {
+    "accent": {
+      "mean": 3.375,
+      "sd": 1.061,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 59.4
+    },
+    "natural": {
+      "mean": 4,
+      "sd": 0.756,
+      "n": 8,
+      "broken_rate": 0.0,
+      "score": 75
+    }
+  }
+}

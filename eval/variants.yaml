@@ -1,0 +1,20 @@
+# Phase 1.5: cheap accent fixes. Each variant changes only the job's inputs (design section 10).
+benchmark_version: es-DO_v1
+
+pick: {top: 3, always: [voxcpm2]}
+
+# "Accent improved without fine-tuning" when Accent rises by at least this much (0-100 scale)
+# and neither Words nor Timbre falls by more than max_drop.
+flag: {min_accent_gain: 25, max_drop: 10}
+
+variants:
+  ref-long: {set: A, take: A4}
+  # D1 is the longest set-D take of at most 60 s, so it is used whole.
+  ref-spont: {set: D, take: D1}
+  # Set author_checked to true only after the author has checked every line.
+  text-respelled: {sentences: eval/sentences/es-DO_v1_respelled.tsv, author_checked: true}
+
+# Seconds of the reference a model really uses, when its own code cuts a longer clip.
+# A model at 20 s or less gets no ref-long run (n/a).
+used_reference_seconds:
+  chatterbox: 10   # chatterbox/mtl_tts.py: DEC_COND_LEN = 10 s, ENC_COND_LEN = 6 s
